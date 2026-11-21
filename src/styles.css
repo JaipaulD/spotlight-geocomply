@@ -153,3 +153,34 @@
     color: var(--color-foreground);
   }
 }
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warn: var(--warn);
+  --color-signal-choice: var(--signal-choice);
+  --color-signal-choice-soft: var(--signal-choice-soft);
+  --color-signal-ai: var(--signal-ai);
+  --color-signal-ai-soft: var(--signal-ai-soft);
+  --color-star: var(--star);
+}
+:root {
+  --brand: oklch(0.5 0.2 262);
+  --brand-soft: oklch(0.96 0.025 262);
+  --success: oklch(0.6 0.15 155);
+  --success-soft: oklch(0.95 0.05 155);
+  --warn: oklch(0.7 0.19 48);
+  --signal-choice: oklch(0.55 0.19 255);
+  --signal-choice-soft: oklch(0.97 0.02 255);
+  --signal-ai: oklch(0.52 0.2 300);
+  --signal-ai-soft: oklch(0.97 0.02 300);
+  --star: oklch(0.8 0.16 85);
+  --primary: var(--brand);
+  --primary-foreground: oklch(1 0 0);
+  --background: oklch(0.985 0.003 250);
+  --foreground: oklch(0.22 0.02 260);
+}
+body { font-family: var(--font-sans); }
