@@ -18,3 +18,5 @@
 - [x] Separate ratings, review status, pipeline stage, and tags; restore explicit pipeline and admin actions.
 - [x] Restore assessment metadata, contact, saved demo Lever feedback, answer breakdown, integrity, and persistent note drafts.
 - [x] Add focused regression tests and verify the complete desktop/mobile Spotlight workflow.
+- [x] Simplify SpotPick explanations and the common-response chart without changing its data or comparisons.
+- [x] Verify the simplified analysis in all three languages and on desktop/mobile.
