@@ -3,6 +3,7 @@ import {
   QUESTION_THEME_RESPONSES,
   RESPONSE_THEME_IDS,
   responsesForTheme,
+  SPOTLIGHT_QUESTION_VERSION,
   SPOTLIGHT_QUESTIONS_EN,
   SPOTLIGHT_SEED,
   themeCount,
@@ -13,18 +14,25 @@ import {
 import { spotlightQuestion } from "./spotlight-i18n";
 
 describe("Spotlight questions and fictional cohort", () => {
-  it("uses the four supplied behaviour-based questions", () => {
+  it("uses the four supplied full question strings", () => {
     expect(SPOTLIGHT_QUESTIONS_EN).toEqual([
-      "Tell us a little about yourself and why you're interested in working at GeoComply.",
+      "Tell us about yourself and why you want to work at GeoComply.",
       "Tell us about a time you noticed a problem and did something about it.",
-      "When you're given a task with unclear instructions, what do you do first?",
-      "Tell us about a time something didn't go as planned. What did you do?",
+      "When you're given a task and aren't sure how to begin, what would you do?",
+      "Tell us about a time your plans changed unexpectedly. What happened, and what did you do?",
     ]);
   });
 
-  it("translates the supplied Q3 into Vietnamese and Polish", () => {
-    expect(spotlightQuestion("vi", 3)).toBe("Khi nhận một nhiệm vụ có hướng dẫn chưa rõ ràng, bạn sẽ làm gì trước tiên?");
-    expect(spotlightQuestion("pl", 3)).toBe("Co robisz najpierw, gdy otrzymujesz zadanie z niejasnymi instrukcjami?");
+  it("translates the revised Q3 into Vietnamese and Polish", () => {
+    expect(spotlightQuestion("vi", 3)).toBe("Khi được giao một nhiệm vụ mà bạn không chắc nên bắt đầu như thế nào, bạn sẽ làm gì?");
+    expect(spotlightQuestion("pl", 3)).toBe("Co zrobiłbyś/zrobiłabyś, gdy otrzymujesz zadanie i nie wiesz, od czego zacząć?");
+  });
+
+  it("scopes every localized question set to its assessment version", () => {
+    for (const language of ["en", "vi", "pl"] as const) {
+      expect(spotlightQuestion(language, 1, SPOTLIGHT_QUESTION_VERSION).length).toBeGreaterThan(20);
+      expect(spotlightQuestion(language, 1, "historical-version")).toBe("");
+    }
   });
 
   it("contains exactly 40 fictional applicants in one question cohort", () => {

@@ -11,3 +11,6 @@
 - [x] Add GeoComply’s official logo and a matching favicon.
 - [x] Apply conventional blue, neutral, and amber colors across Spotlight.
 - [x] Verify desktop/mobile presentation, tests, and the final build.
+- [x] Use the exact four full question strings in every Spotlight language and view.
+- [x] Wrap playlist questions and place the active question above the video.
+- [x] Verify review, comparison, applicant selection, tests, and the final build.

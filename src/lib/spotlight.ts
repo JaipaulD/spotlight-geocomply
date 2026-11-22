@@ -46,10 +46,10 @@ const STAGES: Stage[] = ["Applied", "Screened", "Longlist", "HM Review", "1st In
 const STATUSES: Status[] = ["New", "Reviewed", "Shortlisted", "Reviewed"];
 
 export const SPOTLIGHT_QUESTIONS_EN = [
-  "Tell us a little about yourself and why you're interested in working at GeoComply.",
+  "Tell us about yourself and why you want to work at GeoComply.",
   "Tell us about a time you noticed a problem and did something about it.",
-  "When you're given a task with unclear instructions, what do you do first?",
-  "Tell us about a time something didn't go as planned. What did you do?",
+  "When you're given a task and aren't sure how to begin, what would you do?",
+  "Tell us about a time your plans changed unexpectedly. What happened, and what did you do?",
 ] as const;
 
 export const SPOTLIGHT_COHORT = "Marketing Automation · Summer 2026 · Cohort A";

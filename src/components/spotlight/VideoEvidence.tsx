@@ -40,18 +40,20 @@ export function VideoEvidence({ candidate, onQuickCompare }: { candidate: Spotli
           <button onClick={() => setShowTranscript((value) => !value)} className="text-sm font-semibold text-geo-blue hover:underline">{showTranscript ? st("video.hideTranscript") : st("video.transcript")}</button>
         </div>
 
+        <section className="mt-3" data-testid="active-question" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-geo-blue">{st("video.selectedQuestion", { number: question })}</p>
+            <p className="text-[11px] text-geo-muted">{st("video.questionVersion", { version: candidate.questionVersion })}</p>
+          </div>
+          <h3 className="mt-1.5 text-base font-semibold leading-6 text-geo-ink">{sq(question, candidate.questionVersion)}</h3>
+        </section>
+
         <div className="mt-3 overflow-hidden rounded-xl bg-geo-midnight shadow-lg shadow-geo-midnight/10">
           <video key={question} data-testid="persistent-player" ref={videoRef} src={spotlightVideoFor(question)} controls playsInline loop preload="metadata" className="aspect-video w-full object-cover" onLoadedMetadata={(event) => { event.currentTarget.playbackRate = Number(speed); }} />
           <div className="flex items-center justify-between gap-3 border-t border-geo-on-dark/10 px-3 py-2 text-geo-on-dark">
             <span className="flex items-center gap-1.5 text-xs text-geo-on-dark/75"><Play className="h-3 w-3" />Q{question} · {st("dashboard.video")}</span>
             <label className="flex items-center gap-2 text-xs text-geo-on-dark/80">{st("video.speed")}<select value={speed} onChange={(event) => { setSpeed(event.target.value); if (videoRef.current) videoRef.current.playbackRate = Number(event.target.value); }} className="rounded border border-geo-on-dark/15 bg-geo-midnight px-1.5 py-1 text-geo-on-dark"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
           </div>
-        </div>
-
-        <div className="mt-4 rounded-xl border border-geo-line bg-card p-4" data-testid="active-question">
-          <div className="flex items-center justify-between gap-3"><p className="text-xs font-bold uppercase tracking-[0.14em] text-geo-blue">{st("video.selectedQuestion", { number: question })}</p><span className="text-[11px] text-geo-muted">{st("dashboard.candidateId", { id: candidate.id })}</span></div>
-          <p className="mt-2 text-sm font-medium leading-6 text-geo-ink">{sq(question)}</p>
-          <p className="mt-3 text-xs text-geo-muted">{st("video.questionVersion", { version: candidate.questionVersion })}</p>
         </div>
 
         {showTranscript && <div className="mt-3 rounded-xl border border-geo-line bg-card p-4"><h4 className="text-xs font-semibold text-geo-ink">{st("video.transcript")}</h4><div className="mt-3 space-y-3">{transcriptFor(candidate.id, question).map((segment) => <button key={`${segment.time}-${segment.text}`} onClick={() => seek(segment.time)} className="group flex w-full gap-3 text-left"><span className="shrink-0 rounded bg-geo-blue/10 px-2 py-1 font-mono text-xs text-geo-blue group-hover:bg-geo-blue group-hover:text-geo-on-dark">{formatTimestamp(segment.time)}</span><span className="text-xs leading-5 text-geo-muted group-hover:text-geo-ink">{segment.text}</span></button>)}</div></div>}
@@ -68,10 +70,10 @@ export function VideoEvidence({ candidate, onQuickCompare }: { candidate: Spotli
           {candidate.choiceQ === null && <p className="mt-2 rounded-lg bg-geo-canvas p-2 text-xs text-geo-muted">{st("video.candidatePickUnavailable")}</p>}
           <div className="mt-2 space-y-1.5">{playlistQuestions.map((number) => {
             const selected = number === question;
-            return <button key={number} onClick={() => { setQuestion(number); setShowAnalysis(false); }} className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left transition ${selected ? "border-geo-blue bg-geo-blue/5" : "border-transparent hover:border-geo-line hover:bg-geo-canvas"}`}>
+            return <button key={number} onClick={() => { setQuestion(number); setShowAnalysis(false); }} className={`flex w-full items-start gap-3 rounded-lg border p-2.5 text-left transition ${selected ? "border-geo-blue bg-geo-blue/5" : "border-transparent hover:border-geo-line hover:bg-geo-canvas"}`}>
               <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${selected ? "bg-geo-blue text-geo-on-dark" : "bg-geo-canvas text-geo-muted"}`}>Q{number}</span>
-              <span className="min-w-0 flex-1"><span className="block truncate text-xs font-medium text-geo-ink">{sq(number)}</span><span className="mt-1 flex flex-wrap gap-2 text-[11px] text-geo-muted">{candidate.suggestedQ === number && <span className="font-semibold text-geo-orange">{st("video.spotPick")}</span>}{candidate.choiceQ === number && <span className="font-semibold text-geo-blue">{st("video.candidatePick")}</span>}{candidate.choiceQ !== number && candidate.suggestedQ !== number && <span>{st("dashboard.video")}</span>}</span></span>
-              {selected && <Check className="h-4 w-4 shrink-0 text-geo-blue" />}
+              <span className="min-w-0 flex-1"><span className="block text-sm font-medium leading-5 text-geo-ink">{sq(number, candidate.questionVersion)}</span><span className="mt-1 flex flex-wrap gap-2 text-[11px] text-geo-muted">{candidate.suggestedQ === number && <span className="font-semibold text-geo-orange">{st("video.spotPick")}</span>}{candidate.choiceQ === number && <span className="font-semibold text-geo-blue">{st("video.candidatePick")}</span>}{candidate.choiceQ !== number && candidate.suggestedQ !== number && <span>{st("dashboard.video")}</span>}</span></span>
+              {selected && <Check className="mt-1 h-4 w-4 shrink-0 text-geo-blue" />}
             </button>;
           })}</div>
         </div>

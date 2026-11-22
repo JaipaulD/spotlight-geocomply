@@ -39,7 +39,7 @@ export function CommonResponseThemes({ candidate, onClose, onQuickCompare }: {
       <div className="p-4">
         <div className="rounded-lg border border-geo-line bg-geo-canvas p-3">
           <p className="text-xs font-bold uppercase tracking-wider text-geo-blue">{st("analysis.selectedVideo")}</p>
-          <p className="mt-1.5 text-xs font-medium leading-5 text-geo-ink">{sq(3)}</p>
+          <p className="mt-1.5 text-sm font-medium leading-5 text-geo-ink">{sq(3, candidate.questionVersion)}</p>
           <p className="mt-2 text-[11px] text-geo-muted">{st("video.demo")}</p>
         </div>
 
