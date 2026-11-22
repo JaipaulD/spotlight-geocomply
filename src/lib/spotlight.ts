@@ -98,6 +98,14 @@ function tagsFor(n: number) {
   return [];
 }
 
+export function ratingForScore(overall: number) {
+  if (overall >= 90) return 5;
+  if (overall >= 80) return 4;
+  if (overall >= 70) return 3;
+  if (overall >= 60) return 2;
+  return 1;
+}
+
 export const SPOTLIGHT_SEED: SpotlightCandidate[] = NAMES.map((name, index) => {
   const n = index + 1;
   const id = String(n).padStart(3, "0");
@@ -119,7 +127,7 @@ export const SPOTLIGHT_SEED: SpotlightCandidate[] = NAMES.map((name, index) => {
     cognitive,
     knowledge,
     date: `Jul ${String(22 - (n % 12)).padStart(2, "0")}, 2026`,
-    rating: isMaya ? 3 : n % 6 === 0 ? 2 : n % 4 === 0 ? 4 : 0,
+    rating: ratingForScore(overall),
     status: isMaya ? "Shortlisted" : n === 21 ? "New" : SEED_STATUSES[n % SEED_STATUSES.length] ?? "New",
     stage: isMaya ? "HM Review" : n === 21 ? "Screened" : STAGES[n % 5] ?? "Applied",
     tags: tagsFor(n),

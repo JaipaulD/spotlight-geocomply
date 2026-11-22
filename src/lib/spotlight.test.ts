@@ -3,6 +3,7 @@ import {
   QUESTION_THEME_RESPONSES,
   RESPONSE_THEME_IDS,
   responsesForTheme,
+  ratingForScore,
   SPOTLIGHT_QUESTION_VERSION,
   SPOTLIGHT_QUESTIONS_EN,
   SPOTLIGHT_SEED,
@@ -41,6 +42,18 @@ describe("Spotlight questions and fictional cohort", () => {
     expect(new Set(SPOTLIGHT_SEED.map((candidate) => candidate.email)).size).toBe(40);
     expect(new Set(SPOTLIGHT_SEED.map((candidate) => candidate.cohort)).size).toBe(1);
     expect(new Set(SPOTLIGHT_SEED.map((candidate) => candidate.questionVersion)).size).toBe(1);
+  });
+
+  it("maps assessment scores to consistent one-to-five-star ratings", () => {
+    expect([59, 60, 69, 70, 79, 80, 89, 90, 100].map(ratingForScore)).toEqual([1, 2, 2, 3, 3, 4, 4, 5, 5]);
+  });
+
+  it("gives every seeded applicant a rating consistent with their overall score", () => {
+    for (const candidate of SPOTLIGHT_SEED) {
+      expect(candidate.rating).toBe(ratingForScore(candidate.overall));
+      expect(candidate.rating).toBeGreaterThanOrEqual(1);
+      expect(candidate.rating).toBeLessThanOrEqual(5);
+    }
   });
 
   it("keeps Candidate 014 Q3 SpotPick separate from Q2 Candidate’s Pick", () => {
