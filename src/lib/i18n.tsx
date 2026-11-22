@@ -435,7 +435,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     t,
     status: (value) => t(`status.${value}` as MessageKey),
     stage: (value) => t(`stage.${value}` as MessageKey),
-    tag: (value) => t(`tag.${value}` as MessageKey),
+    tag: (value) => t(`tag.${value}` as MessageKey) || value,
     question: (number) => t(`question.${number}` as MessageKey),
     date: (value) => formatDate(value, language),
   };

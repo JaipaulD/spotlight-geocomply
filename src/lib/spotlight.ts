@@ -1,6 +1,8 @@
 import type { Stage, Status } from "./candidates";
 
 export type NoteEntry = { id: string; author: string; timestamp: string; text: string };
+export type LeverFeedbackEntry = { id: string; type: "Interview" | "Review"; author: string; timestamp: string; text: string };
+export type AssessmentTestDetail = { answered: number; total: number; timeMinutes: number };
 
 export interface SpotlightCandidate {
   id: string;
@@ -29,6 +31,13 @@ export interface SpotlightCandidate {
   fullscreenExits: number;
   loggedEvents: number;
   hasCoverLetter: boolean;
+  videoSubmitted: boolean;
+  profileUrl: string | null;
+  feedback: LeverFeedbackEntry[];
+  answerBreakdown: {
+    cognitive: AssessmentTestDetail;
+    knowledge: AssessmentTestDetail;
+  };
 }
 
 const NAMES = [
@@ -43,7 +52,7 @@ const NAMES = [
 ] as const;
 
 const STAGES: Stage[] = ["Applied", "Screened", "Longlist", "HM Review", "1st Interview", "Offer"];
-const STATUSES: Status[] = ["New", "Reviewed", "Shortlisted", "Reviewed"];
+const SEED_STATUSES: Status[] = ["New", "Reviewed", "Shortlisted", "Rejected"];
 
 export const SPOTLIGHT_QUESTIONS_EN = [
   "Tell us about yourself and why you want to work at GeoComply.",
@@ -111,7 +120,7 @@ export const SPOTLIGHT_SEED: SpotlightCandidate[] = NAMES.map((name, index) => {
     knowledge,
     date: `Jul ${String(22 - (n % 12)).padStart(2, "0")}, 2026`,
     rating: isMaya ? 3 : n % 6 === 0 ? 2 : n % 4 === 0 ? 4 : 0,
-    status: isMaya ? "Shortlisted" : n === 21 ? "New" : STATUSES[n % STATUSES.length] ?? "New",
+    status: isMaya ? "Shortlisted" : n === 21 ? "New" : SEED_STATUSES[n % SEED_STATUSES.length] ?? "New",
     stage: isMaya ? "HM Review" : n === 21 ? "Screened" : STAGES[n % 5] ?? "Applied",
     tags: tagsFor(n),
     notes: "",
@@ -123,6 +132,13 @@ export const SPOTLIGHT_SEED: SpotlightCandidate[] = NAMES.map((name, index) => {
     fullscreenExits: n % 11 === 0 ? 1 : 0,
     loggedEvents: n % 11 === 0 ? 3 : 0,
     hasCoverLetter: n % 6 !== 0,
+    videoSubmitted: true,
+    profileUrl: isMaya ? "https://example.com/demo-candidates/014" : null,
+    feedback: isMaya ? [{ id: "feedback-014-seed", type: "Review", author: "Alex R. · Demo reviewer", timestamp: "Nov 21, 2026 · 3:45 PM", text: "Clear examples in the application. Confirm internship availability during the next conversation." }] : [],
+    answerBreakdown: {
+      cognitive: { answered: 20, total: 20, timeMinutes: 12 + (n % 5) },
+      knowledge: { answered: 15, total: 15, timeMinutes: 8 + (n % 4) },
+    },
   };
 });
 

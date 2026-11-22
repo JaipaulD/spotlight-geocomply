@@ -50,7 +50,12 @@ export function SpotlightDrawer({ candidate, queue, roster, onClose, onSelect }:
   const openFull = () => { if (compare) onSelect(compare.id); setCompare(null); };
   const video = <VideoEvidence candidate={candidate} onQuickCompare={openCompare} />;
   const documents = <DocumentViewer candidate={candidate} />;
-  const evaluation = <EvaluationColumn candidate={candidate} />;
+  const handleDeleted = () => {
+    const next = queue[index + 1] ?? queue[index - 1];
+    if (next) onSelect(next.id);
+    else onClose();
+  };
+  const evaluation = <EvaluationColumn candidate={candidate} onDeleted={handleDeleted} />;
   const comparison = compareCandidate && compare ? <QuickCompare original={candidate} candidate={compareCandidate} question={compare.question} onReturn={() => setCompare(null)} onOpenFull={openFull} /> : null;
 
   return (

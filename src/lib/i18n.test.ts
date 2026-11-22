@@ -1,5 +1,6 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { LANGUAGES, translate, type Language, type MessageKey } from "./i18n";
+import { I18nProvider, LANGUAGES, translate, useI18n, type Language, type MessageKey } from "./i18n";
 
 describe("interface languages", () => {
   it("offers English, Vietnamese, and Polish", () => {
@@ -16,5 +17,10 @@ describe("interface languages", () => {
       expect(translate(language, key).length).toBeGreaterThan(20);
       expect(translate(language, key)).not.toBe(translate("en", key));
     }
+  });
+
+  it("keeps custom tag names visible when no built-in translation exists", () => {
+    const { result } = renderHook(() => useI18n(), { wrapper: I18nProvider });
+    expect(result.current.tag("Second look")).toBe("Second look");
   });
 });
