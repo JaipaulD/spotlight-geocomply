@@ -1,10 +1,10 @@
 import { Info, Play, X } from "lucide-react";
 import { useState } from "react";
 import {
-  QUESTION_THEME_RESPONSES,
-  RESPONSE_THEME_IDS,
+  comparisonResponsesFor,
   responsesForTheme,
   themeCount,
+  themeIdsForQuestion,
   THEME_EXCERPTS,
   type ResponseThemeId,
   type SpotlightCandidate,
@@ -18,8 +18,10 @@ export function CommonResponseThemes({ candidate, onClose, onQuickCompare }: {
 }) {
   const { st, sq } = useSpotlightI18n();
   const [selectedTheme, setSelectedTheme] = useState<ResponseThemeId | null>(null);
-  const matchingResponses = selectedTheme ? responsesForTheme(selectedTheme) : [];
-  const sampleSize = QUESTION_THEME_RESPONSES.length;
+  const question = candidate.suggestedQ;
+  const themeIds = themeIdsForQuestion(question);
+  const matchingResponses = selectedTheme ? responsesForTheme(selectedTheme, question, candidate) : [];
+  const sampleSize = comparisonResponsesFor(candidate, question).length;
 
   return (
     <section className="mt-4 overflow-hidden rounded-xl border border-geo-line bg-card shadow-sm" data-testid="common-response-themes">
@@ -34,15 +36,15 @@ export function CommonResponseThemes({ candidate, onClose, onQuickCompare }: {
 
       <div className="p-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-geo-blue">{st("analysis.selectedVideo")}</p>
-          <p className="mt-1.5 text-sm font-medium leading-6 text-geo-ink">{sq(3, candidate.questionVersion)}</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-geo-blue">{st("analysis.selectedVideo", { number: question })}</p>
+          <p className="mt-1.5 text-sm font-medium leading-6 text-geo-ink">{sq(question, candidate.questionVersion)}</p>
         </div>
 
         <p className="mt-5 text-sm font-medium text-geo-ink">{st("analysis.instruction")}</p>
         <div className="mt-3 border-b border-geo-line px-1">
           <div className="grid grid-cols-4 items-end gap-1 sm:gap-3">
-            {RESPONSE_THEME_IDS.map((theme) => {
-              const count = themeCount(theme);
+            {themeIds.map((theme) => {
+              const count = themeCount(theme, question, candidate);
               const selected = selectedTheme === theme;
               const label = st(`analysis.${theme}`);
               return (
@@ -69,7 +71,7 @@ export function CommonResponseThemes({ candidate, onClose, onQuickCompare }: {
           <h4 className="text-sm font-semibold text-geo-ink">{st(`analysis.${selectedTheme}`)}</h4>
           <p className="mt-1 text-sm text-geo-muted">{st("analysis.matching", { count: matchingResponses.length })}</p>
           <div className="mt-3 space-y-2">{matchingResponses.map(({ candidate: match }) => <article key={match.id} className="rounded-lg border border-geo-line bg-geo-canvas p-3">
-            <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold text-geo-ink">{match.name}</p><p className="mt-0.5 text-xs text-geo-muted">{st("dashboard.candidateId", { id: match.id })} · Q3</p></div><button data-testid={`quick-compare-${match.id}`} onClick={() => onQuickCompare(match.id, 3)} className="flex shrink-0 items-center gap-1.5 rounded-md border border-geo-blue/25 bg-card px-2.5 py-2 text-xs font-semibold text-geo-blue hover:bg-geo-blue/5"><Play className="h-3 w-3" />{st("analysis.preview")}</button></div>
+            <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold text-geo-ink">{match.name}</p><p className="mt-0.5 text-xs text-geo-muted">{st("dashboard.candidateId", { id: match.id })} · Q{question}</p></div><button data-testid={`quick-compare-${match.id}`} onClick={() => onQuickCompare(match.id, question)} className="flex shrink-0 items-center gap-1.5 rounded-md border border-geo-blue/25 bg-card px-2.5 py-2 text-xs font-semibold text-geo-blue hover:bg-geo-blue/5"><Play className="h-3 w-3" />{st("analysis.preview")}</button></div>
             <blockquote className="mt-2 border-l-2 border-geo-blue/30 pl-2.5 text-sm leading-5 text-geo-muted">“{THEME_EXCERPTS[selectedTheme]}”</blockquote>
           </article>)}</div>
         </div>}

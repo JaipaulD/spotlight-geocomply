@@ -69,33 +69,117 @@ export const SPOTLIGHT_VIDEOS = [
 ] as const;
 export const spotlightVideoFor = (question: number) => SPOTLIGHT_VIDEOS[(question - 1) % SPOTLIGHT_VIDEOS.length] ?? SPOTLIGHT_VIDEOS[0];
 
-export type ResponseThemeId = "manager" | "research" | "steps" | "test";
-export const RESPONSE_THEME_IDS: ResponseThemeId[] = ["manager", "research", "steps", "test"];
+export type ResponseThemeId =
+  | "purpose" | "customer" | "craft" | "global"
+  | "ownership" | "process" | "collaboration" | "results"
+  | "manager" | "research" | "steps" | "test"
+  | "replan" | "communicate" | "prioritize" | "backup";
 
-const MANAGER = new Set(Array.from({ length: 26 }, (_, index) => index + 1));
-const RESEARCH = new Set(Array.from({ length: 18 }, (_, index) => index + 23));
-const STEPS = new Set(Array.from({ length: 14 }, (_, index) => index + 9));
-const TEST = new Set([7, 14, 21, 28, 32, 36]);
+const THEME_QUESTION: Record<ResponseThemeId, number> = {
+  purpose: 1, customer: 1, craft: 1, global: 1,
+  ownership: 2, process: 2, collaboration: 2, results: 2,
+  manager: 3, research: 3, steps: 3, test: 3,
+  replan: 4, communicate: 4, prioritize: 4, backup: 4,
+};
+
+export const RESPONSE_THEME_IDS = Object.keys(THEME_QUESTION) as ResponseThemeId[];
+export const themeIdsForQuestion = (question: number) => RESPONSE_THEME_IDS.filter((theme) => THEME_QUESTION[theme] === question);
+
 const THEME_MEMBERS: Record<ResponseThemeId, Set<number>> = {
-  manager: MANAGER,
-  research: RESEARCH,
-  steps: STEPS,
-  test: TEST,
+  purpose: new Set(Array.from({ length: 16 }, (_, index) => index + 1)),
+  customer: new Set(Array.from({ length: 20 }, (_, index) => index + 5)),
+  craft: new Set(Array.from({ length: 16 }, (_, index) => index + 17)),
+  global: new Set([...Array.from({ length: 8 }, (_, index) => index + 33), 2]),
+  ownership: new Set(Array.from({ length: 12 }, (_, index) => index + 1)),
+  process: new Set(Array.from({ length: 16 }, (_, index) => index + 7)),
+  collaboration: new Set(Array.from({ length: 15 }, (_, index) => index + 18)),
+  results: new Set([...Array.from({ length: 13 }, (_, index) => index + 28), 4, 11]),
+  manager: new Set(Array.from({ length: 26 }, (_, index) => index + 1)),
+  research: new Set(Array.from({ length: 18 }, (_, index) => index + 23)),
+  steps: new Set(Array.from({ length: 14 }, (_, index) => index + 9)),
+  test: new Set([7, 14, 21, 28, 32, 36]),
+  replan: new Set(Array.from({ length: 14 }, (_, index) => index + 1)),
+  communicate: new Set(Array.from({ length: 16 }, (_, index) => index + 9)),
+  prioritize: new Set(Array.from({ length: 14 }, (_, index) => index + 21)),
+  backup: new Set([...Array.from({ length: 10 }, (_, index) => index + 31), 6, 12, 19, 23]),
 };
 
 export const THEME_EXCERPTS: Record<ResponseThemeId, string> = {
+  purpose: "I want to help make online trust and compliance easier for people and businesses to understand.",
+  customer: "In a student project, I interviewed small business users and turned their compliance questions into a plain-language guide.",
+  craft: "I built an automated onboarding email journey and used completion feedback to improve each step.",
+  global: "Working with classmates in three time zones taught me to adapt my communication for a global team.",
+  ownership: "When our volunteer team missed registration deadlines, I took ownership of the schedule and checked each handoff.",
+  process: "I replaced three conflicting event spreadsheets with one shared registration form and a clear update routine.",
+  collaboration: "I brought the events and design volunteers together to agree on one registration process before launching it.",
+  results: "After launching the shared form, I reviewed incomplete registrations and helped the team clarify the confusing fields.",
   manager: "I would ask my manager for clarification about the expected outcome.",
   research: "I would research the task independently before choosing an approach.",
   steps: "I would break the task into smaller steps and work through them one at a time.",
   test: "I would create a small test, get feedback, and then decide how to proceed.",
+  replan: "When our venue became unavailable an hour before a workshop, I reorganized the room plan and moved registration outside.",
+  communicate: "I explained what had changed, assigned new check-in roles, and kept attendees informed with clear signs.",
+  prioritize: "I postponed nonessential setup so we could open on time with check-in and accessibility ready first.",
+  backup: "I kept a printed attendee list and offline QR codes ready so check-in could continue when the venue Wi-Fi failed.",
 };
 
-function tagsFor(n: number) {
-  if (n === 14) return ["ETP Pick"];
-  if (n % 11 === 0) return ["Integrity Flag", "Needs Review"];
-  if (n % 5 === 0) return ["HM Pick"];
-  if (n % 3 === 0) return ["Needs Review"];
-  return [];
+const RESPONSE_CONTEXT: Record<number, readonly string[]> = {
+  1: [
+    "I study marketing and enjoy turning customer questions into clear, useful campaigns.",
+    "My coursework and volunteer projects have focused on marketing operations and practical communication.",
+    "I enjoy finding where a manual process creates confusion and making it simpler for the people using it.",
+    "I am studying business with a focus on lifecycle marketing and thoughtful customer experiences.",
+    "My favorite projects combine writing, organization, and learning how people respond to a campaign.",
+  ],
+  2: [
+    "During a student volunteer project, I noticed that our registration process was causing missed handoffs.",
+    "At a campus event, I saw that the team was working from conflicting registration information.",
+    "While organizing a workshop, I noticed that unclear ownership was delaying simple registration tasks.",
+    "In a student consultancy project, our registration workflow created avoidable follow-up questions.",
+    "During a volunteer fundraiser, I found that our manual check-in process was slowing down the team.",
+  ],
+  4: [
+    "An hour before a volunteer workshop, our planned room and registration desk became unavailable.",
+    "Shortly before a campus event, the venue team asked us to move our check-in area.",
+    "During a student fundraiser, an unexpected room change disrupted our original setup plan.",
+    "Our volunteer workshop had to move outside just before attendees began arriving.",
+    "A last-minute venue change forced our event team to rethink registration and guest directions.",
+  ],
+};
+
+type DemoResponse = { candidateId: string; question: number; themes: ResponseThemeId[] };
+const DEMO_RESPONSES: DemoResponse[] = NAMES.flatMap((_, index) => {
+  const candidateNumber = index + 1;
+  const candidateId = String(candidateNumber).padStart(3, "0");
+  return [1, 2, 3, 4].map((question) => ({
+    candidateId,
+    question,
+    themes: themeIdsForQuestion(question).filter((theme) => THEME_MEMBERS[theme].has(candidateNumber)),
+  }));
+});
+
+function responseDistinctiveness(response: DemoResponse) {
+  const cohortSize = DEMO_RESPONSES.filter((item) => item.question === response.question).length;
+  return response.themes.reduce((total, theme) => {
+    const count = DEMO_RESPONSES.filter((item) => item.question === response.question && item.themes.includes(theme)).length;
+    return total + (count ? cohortSize / count : 0);
+  }, 0);
+}
+
+/**
+ * Deterministic demo evidence prioritization: prefer responses with more concrete,
+ * question-relevant approaches, then approaches that are less common in this cohort.
+ * This orders evidence for review; it does not score applicants or recommend hiring.
+ */
+export function selectSpotPickQuestion(candidateId: string) {
+  const responses = DEMO_RESPONSES.filter((response) => response.candidateId === candidateId && response.themes.length > 0);
+  const selected = responses.sort((a, b) => {
+    if (a.themes.length !== b.themes.length) return b.themes.length - a.themes.length;
+    const distinction = responseDistinctiveness(b) - responseDistinctiveness(a);
+    return distinction || a.question - b.question;
+  })[0];
+  if (!selected) throw new Error(`No review-worthy demo response for candidate ${candidateId}`);
+  return selected.question;
 }
 
 export function ratingForScore(overall: number) {
@@ -104,6 +188,14 @@ export function ratingForScore(overall: number) {
   if (overall >= 70) return 3;
   if (overall >= 60) return 2;
   return 1;
+}
+
+function tagsFor(n: number) {
+  if (n === 14) return ["ETP Pick"];
+  if (n % 11 === 0) return ["Integrity Flag", "Needs Review"];
+  if (n % 5 === 0) return ["HM Pick"];
+  if (n % 3 === 0) return ["Needs Review"];
+  return [];
 }
 
 export const SPOTLIGHT_SEED: SpotlightCandidate[] = NAMES.map((name, index) => {
@@ -134,7 +226,7 @@ export const SPOTLIGHT_SEED: SpotlightCandidate[] = NAMES.map((name, index) => {
     notes: "",
     noteHistory: isMaya ? [{ id: "note-014-seed", author: "JD", timestamp: "Nov 21, 2026 · 4:10 PM", text: "Q3 includes a small test and a feedback loop." }] : [],
     choiceQ: isMaya ? 2 : ((n + 1) % 4) + 1,
-    suggestedQ: 3,
+    suggestedQ: selectSpotPickQuestion(id),
     integrity: n % 11 === 0 ? "Review two navigation events before proceeding." : "No unexpected assessment events detected.",
     tabSwitches: n % 11 === 0 ? 2 : 0,
     fullscreenExits: n % 11 === 0 ? 1 : 0,
@@ -152,57 +244,73 @@ export const SPOTLIGHT_SEED: SpotlightCandidate[] = NAMES.map((name, index) => {
 
 export interface QuestionThemeResponse {
   candidate: SpotlightCandidate;
-  question: 3;
+  question: number;
   themes: ResponseThemeId[];
 }
 
-/** Fictional Q3 demo data. Themes may overlap, so counts intentionally do not sum to 40. */
-export const QUESTION_THEME_RESPONSES: QuestionThemeResponse[] = SPOTLIGHT_SEED.map((candidate, index) => ({
-  candidate,
-  question: 3,
-  themes: RESPONSE_THEME_IDS.filter((theme) => THEME_MEMBERS[theme].has(index + 1)),
-}));
+/** Fictional responses for all four questions. Overlapping themes need not sum to 40. */
+export const QUESTION_THEME_RESPONSES: QuestionThemeResponse[] = DEMO_RESPONSES.flatMap((response) => {
+  const candidate = SPOTLIGHT_SEED.find((item) => item.id === response.candidateId);
+  return candidate ? [{ ...response, candidate }] : [];
+});
 
-export function responsesForTheme(theme: ResponseThemeId) {
-  return QUESTION_THEME_RESPONSES.filter((response) => response.themes.includes(theme));
+export type ResponseCohort = Pick<SpotlightCandidate, "posting" | "cohort" | "questionVersion">;
+
+export function comparisonResponsesFor(candidate: ResponseCohort, question: number) {
+  return QUESTION_THEME_RESPONSES.filter((response) =>
+    response.question === question
+    && response.candidate.posting === candidate.posting
+    && response.candidate.cohort === candidate.cohort
+    && response.candidate.questionVersion === candidate.questionVersion
+  );
 }
 
-export function themeCount(theme: ResponseThemeId) {
-  return responsesForTheme(theme).length;
+export function responsesForTheme(theme: ResponseThemeId, question = THEME_QUESTION[theme], context?: ResponseCohort) {
+  const responses = context ? comparisonResponsesFor(context, question) : QUESTION_THEME_RESPONSES.filter((response) => response.question === question);
+  return responses.filter((response) => response.themes.includes(theme));
 }
 
-export function themesForCandidate(candidateId: string) {
-  return QUESTION_THEME_RESPONSES.find((response) => response.candidate.id === candidateId)?.themes ?? [];
+export function themeCount(theme: ResponseThemeId, question = THEME_QUESTION[theme], context?: ResponseCohort) {
+  return responsesForTheme(theme, question, context).length;
 }
 
-const SPOTPICK_REASON_PRIORITY: ResponseThemeId[] = ["test", "steps", "research", "manager"];
+export function themesForCandidate(candidateId: string, question: number) {
+  return QUESTION_THEME_RESPONSES.find((response) => response.candidate.id === candidateId && response.question === question)?.themes ?? [];
+}
 
-/** Every demo SpotPick points to an approach present in that candidate's Q3 transcript. */
+/** Pick the most distinctive concrete approach in the candidate's selected response. */
 export function spotPickThemeFor(candidateId: string): ResponseThemeId {
-  const themes = themesForCandidate(candidateId);
-  const theme = SPOTPICK_REASON_PRIORITY.find((item) => themes.includes(item));
+  const candidate = SPOTLIGHT_SEED.find((item) => item.id === candidateId);
+  if (!candidate) throw new Error(`Unknown demo candidate ${candidateId}`);
+  const themes = [...themesForCandidate(candidateId, candidate.suggestedQ)];
+  const theme = themes.sort((a, b) => themeCount(a, candidate.suggestedQ, candidate) - themeCount(b, candidate.suggestedQ, candidate))[0];
   if (!theme) throw new Error(`Missing transcript-backed SpotPick theme for candidate ${candidateId}`);
   return theme;
+}
+
+export function spotPickReasonFor(candidate: SpotlightCandidate) {
+  const theme = spotPickThemeFor(candidate.id);
+  return {
+    question: candidate.suggestedQ,
+    theme,
+    excerpt: THEME_EXCERPTS[theme],
+    matchingApplicants: themeCount(theme, candidate.suggestedQ, candidate),
+    cohortSize: comparisonResponsesFor(candidate, candidate.suggestedQ).length,
+  };
 }
 
 export type TranscriptSegment = { time: number; text: string };
 
 export function transcriptFor(candidateId: string, question: number): TranscriptSegment[] {
-  if (question === 3) {
-    const themes = themesForCandidate(candidateId);
-    return themes.map((theme, index) => ({ time: 1 + index * 4, text: THEME_EXCERPTS[theme] }));
-  }
-  if (question === 1) return [
-    { time: 1, text: "I study marketing and enjoy turning customer questions into clear, useful campaigns." },
-    { time: 5, text: "GeoComply interests me because I would like to learn how trust and technology work together in a global team." },
-  ];
-  if (question === 2) return [
-    { time: 1, text: "I noticed that our student club was losing track of event registrations in several spreadsheets." },
-    { time: 5, text: "I suggested one shared form, tested it with the team, and helped everyone move to the new process." },
-  ];
+  const themes = themesForCandidate(candidateId, question);
+  if (question === 3) return themes.map((theme, index) => ({ time: 1 + index * 4, text: THEME_EXCERPTS[theme] }));
+  const contexts = RESPONSE_CONTEXT[question];
+  if (!contexts) return [];
+  const candidateNumber = Number(candidateId);
+  const context = contexts[(candidateNumber - 1) % contexts.length] ?? contexts[0];
   return [
-    { time: 1, text: "At a volunteer event, our planned registration desk became unavailable an hour before doors opened." },
-    { time: 5, text: "I helped move check-in outside, made clear signs, and checked with the team that guests could still find us." },
+    ...(context ? [{ time: 1, text: context }] : []),
+    ...themes.map((theme, index) => ({ time: 5 + index * 4, text: THEME_EXCERPTS[theme] })),
   ];
 }
 

@@ -46,7 +46,11 @@ export function SpotlightDrawer({ candidate, queue, roster, onClose, onSelect }:
     return () => window.removeEventListener("keydown", onKey);
   }, [index, onClose, onSelect, queue]);
 
-  const openCompare = (id: string, question: number) => setCompare({ id, question });
+  const openCompare = (id: string, question: number) => {
+    const target = roster.find((item) => item.id === id);
+    if (!target || target.posting !== candidate.posting || target.cohort !== candidate.cohort || target.questionVersion !== candidate.questionVersion) return;
+    setCompare({ id, question });
+  };
   const openFull = () => { if (compare) onSelect(compare.id); setCompare(null); };
   const video = <VideoEvidence candidate={candidate} onQuickCompare={openCompare} />;
   const documents = <DocumentViewer candidate={candidate} />;

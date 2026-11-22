@@ -1,5 +1,9 @@
 # Current work
 
+- [x] Replace hardcoded Q3 SpotPicks with deterministic, transcript-backed response selection across Q1–Q4.
+- [x] Make transcripts, theme analysis, and Quick Compare follow each candidate’s selected question and cohort.
+- [x] Add focused regression tests and verify candidate switching, comparisons, evaluation controls, and build.
+
 - [x] Make Spotlight the home page and remove the old prototype and assessments pages.
 - [x] Remove old-only navigation, state, components, and tests without changing Spotlight behavior.
 - [x] Verify the home page, Spotlight routes, applicant flow, tests, and preview.

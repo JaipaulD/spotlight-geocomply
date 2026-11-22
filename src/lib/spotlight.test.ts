@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  comparisonResponsesFor,
   QUESTION_THEME_RESPONSES,
-  RESPONSE_THEME_IDS,
-  responsesForTheme,
   ratingForScore,
+  responsesForTheme,
+  selectSpotPickQuestion,
   SPOTLIGHT_QUESTION_VERSION,
   SPOTLIGHT_QUESTIONS_EN,
   SPOTLIGHT_SEED,
-  spotPickThemeFor,
+  spotPickReasonFor,
   themeCount,
+  themeIdsForQuestion,
   themesForCandidate,
   transcriptFor,
   THEME_EXCERPTS,
@@ -55,31 +57,66 @@ describe("Spotlight questions and fictional cohort", () => {
       expect(candidate.rating).toBeLessThanOrEqual(5);
     }
   });
+});
 
-  it("keeps Candidate 014 Q3 SpotPick separate from Q2 Candidate’s Pick", () => {
+describe("candidate-specific demo evidence prioritization", () => {
+  it("keeps Maya's Q3 SpotPick independent from her Q2 Candidate’s Pick", () => {
     const candidate = SPOTLIGHT_SEED.find((item) => item.id === "014");
     expect(candidate?.suggestedQ).toBe(3);
     expect(candidate?.choiceQ).toBe(2);
+    expect(spotPickReasonFor(candidate!).theme).toBe("test");
   });
 
-  it("gives all 40 applicants a transcript-backed SpotPick and a Candidate’s Pick", () => {
-    for (const candidate of SPOTLIGHT_SEED) {
-      expect(candidate.suggestedQ).toBe(3);
-      expect(candidate.choiceQ).toBeGreaterThanOrEqual(1);
-      expect(candidate.choiceQ).toBeLessThanOrEqual(4);
-      const reason = spotPickThemeFor(candidate.id);
-      expect(themesForCandidate(candidate.id)).toContain(reason);
-      expect(transcriptFor(candidate.id, candidate.suggestedQ).map((segment) => segment.text)).toContain(THEME_EXCERPTS[reason]);
+  it("naturally selects evidence across all four questions without balancing the assignments", () => {
+    expect([1, 2, 3, 4].map((question) => SPOTLIGHT_SEED.filter((candidate) => candidate.suggestedQ === question).length)).toEqual([10, 11, 8, 11]);
+    expect(SPOTLIGHT_SEED.map((candidate) => candidate.suggestedQ)).toEqual(SPOTLIGHT_SEED.map((candidate) => selectSpotPickQuestion(candidate.id)));
+  });
+
+  it("selects five representative answers for their actual transcript evidence", () => {
+    const examples = [
+      { id: "002", question: 1, theme: "global" },
+      { id: "011", question: 2, theme: "ownership" },
+      { id: "014", question: 3, theme: "test" },
+      { id: "012", question: 4, theme: "replan" },
+      { id: "007", question: 3, theme: "test" },
+    ] as const;
+    for (const example of examples) {
+      const candidate = SPOTLIGHT_SEED.find((item) => item.id === example.id)!;
+      const reason = spotPickReasonFor(candidate);
+      expect(candidate.suggestedQ).toBe(example.question);
+      expect(reason.theme).toBe(example.theme);
+      expect(transcriptFor(candidate.id, example.question).map((segment) => segment.text)).toContain(THEME_EXCERPTS[example.theme]);
     }
   });
 
-  it("derives the four stated theme counts from the same 40 Q3 responses", () => {
-    expect(QUESTION_THEME_RESPONSES).toHaveLength(40);
-    expect(RESPONSE_THEME_IDS.map((theme) => themeCount(theme))).toEqual([26, 18, 14, 6]);
+  it("gives every applicant a SpotPick reason traceable to their own selected transcript", () => {
+    for (const candidate of SPOTLIGHT_SEED) {
+      const reason = spotPickReasonFor(candidate);
+      expect(reason.question).toBe(candidate.suggestedQ);
+      expect(themesForCandidate(candidate.id, candidate.suggestedQ)).toContain(reason.theme);
+      expect(transcriptFor(candidate.id, candidate.suggestedQ).map((segment) => segment.text)).toContain(reason.excerpt);
+      expect(reason.cohortSize).toBe(40);
+      expect(reason.matchingApplicants).toBe(themeCount(reason.theme, candidate.suggestedQ, candidate));
+      expect(candidate.choiceQ).toBeGreaterThanOrEqual(1);
+      expect(candidate.choiceQ).toBeLessThanOrEqual(4);
+    }
   });
 
-  it("returns exactly the six applicants whose Q3 transcripts mention a small test", () => {
-    const responses = responsesForTheme("test");
+  it("provides varied direct demo transcripts and themes for every question", () => {
+    expect(QUESTION_THEME_RESPONSES).toHaveLength(160);
+    for (const candidate of SPOTLIGHT_SEED) {
+      for (const question of [1, 2, 3, 4]) {
+        expect(comparisonResponsesFor(candidate, question)).toHaveLength(40);
+        expect(themeIdsForQuestion(question)).toHaveLength(4);
+        expect(themesForCandidate(candidate.id, question).length).toBeGreaterThan(0);
+        expect(transcriptFor(candidate.id, question).length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("preserves the established Q3 comparison counts and six small-test answers", () => {
+    expect(themeIdsForQuestion(3).map((theme) => themeCount(theme, 3))).toEqual([26, 18, 14, 6]);
+    const responses = responsesForTheme("test", 3);
     expect(responses.map((response) => response.candidate.id)).toEqual(["007", "014", "021", "028", "032", "036"]);
     for (const response of responses) {
       expect(transcriptFor(response.candidate.id, 3).some((segment) => segment.text === THEME_EXCERPTS.test)).toBe(true);
@@ -87,11 +124,15 @@ describe("Spotlight questions and fictional cohort", () => {
     }
   });
 
-  it("keeps every displayed theme excerpt traceable to that applicant’s Q3 transcript", () => {
-    for (const theme of RESPONSE_THEME_IDS) {
-      for (const response of responsesForTheme(theme)) {
-        expect(transcriptFor(response.candidate.id, 3).map((segment) => segment.text)).toContain(THEME_EXCERPTS[theme]);
-      }
+  it("limits comparisons to the same role, cohort, question, and question version", () => {
+    const candidate = SPOTLIGHT_SEED[0]!;
+    const otherVersion = { ...candidate, questionVersion: "historical-version" };
+    expect(comparisonResponsesFor(otherVersion, candidate.suggestedQ)).toHaveLength(0);
+    for (const response of responsesForTheme("ownership", 2, candidate)) {
+      expect(response.question).toBe(2);
+      expect(response.candidate.posting).toBe(candidate.posting);
+      expect(response.candidate.cohort).toBe(candidate.cohort);
+      expect(response.candidate.questionVersion).toBe(candidate.questionVersion);
     }
   });
 });
