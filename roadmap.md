@@ -1,5 +1,9 @@
 # Current work
 
+- [x] Make Spotlight the home page and remove the old prototype and assessments pages.
+- [x] Remove old-only navigation, state, components, and tests without changing Spotlight behavior.
+- [x] Verify the home page, Spotlight routes, applicant flow, tests, and preview.
+
 - [x] Remove the large Spotlight banner and its featured-candidate card.
 - [x] Replace Spotlight’s purple surfaces with the supplied #1840E4 blue.
 - [x] Increase small text and contrast across the dashboard and candidate review.

@@ -10,18 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AssessmentsRouteImport } from './routes/assessments'
 import { Route as SpotlightIndexRouteImport } from './routes/spotlight.index'
 import { Route as SpotlightPickRouteImport } from './routes/spotlight.pick'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AssessmentsRoute = AssessmentsRouteImport.update({
-  id: '/assessments',
-  path: '/assessments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SpotlightIndexRoute = SpotlightIndexRouteImport.update({
@@ -37,34 +31,30 @@ const SpotlightPickRoute = SpotlightPickRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/assessments': typeof AssessmentsRoute
   '/spotlight/pick': typeof SpotlightPickRoute
   '/spotlight/': typeof SpotlightIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/assessments': typeof AssessmentsRoute
   '/spotlight/pick': typeof SpotlightPickRoute
   '/spotlight': typeof SpotlightIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/assessments': typeof AssessmentsRoute
   '/spotlight/pick': typeof SpotlightPickRoute
   '/spotlight/': typeof SpotlightIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/assessments' | '/spotlight/pick' | '/spotlight/'
+  fullPaths: '/' | '/spotlight/pick' | '/spotlight/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/assessments' | '/spotlight/pick' | '/spotlight'
-  id: '__root__' | '/' | '/assessments' | '/spotlight/pick' | '/spotlight/'
+  to: '/' | '/spotlight/pick' | '/spotlight'
+  id: '__root__' | '/' | '/spotlight/pick' | '/spotlight/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AssessmentsRoute: typeof AssessmentsRoute
   SpotlightPickRoute: typeof SpotlightPickRoute
   SpotlightIndexRoute: typeof SpotlightIndexRoute
 }
@@ -76,13 +66,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/assessments': {
-      id: '/assessments'
-      path: '/assessments'
-      fullPath: '/assessments'
-      preLoaderRoute: typeof AssessmentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/spotlight/': {
@@ -104,7 +87,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AssessmentsRoute: AssessmentsRoute,
   SpotlightPickRoute: SpotlightPickRoute,
   SpotlightIndexRoute: SpotlightIndexRoute,
 }

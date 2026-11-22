@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Outlet, Link, createRootRouteWithContext, useRouter, HeadContent, Scripts, type ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { StoreProvider } from "@/lib/store";
 import { SpotlightStoreProvider } from "@/lib/spotlight-store";
 import { I18nProvider } from "@/lib/i18n";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -25,11 +24,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "G'intern · Signal Discovery" },
-      { name: "description", content: "A calm, multilingual candidate review prototype with Signal Discovery." },
+      { title: "G’intern Spotlight · GeoComply" },
+      { name: "description", content: "A focused, multilingual GeoComply candidate review prototype." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "G'intern · Signal Discovery" },
-      { property: "og:description", content: "A calm, multilingual candidate review prototype with Signal Discovery." },
+      { property: "og:title", content: "G’intern Spotlight · GeoComply" },
+      { property: "og:description", content: "A focused, multilingual GeoComply candidate review prototype." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -53,5 +52,5 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  return <QueryClientProvider client={queryClient}><I18nProvider><StoreProvider><SpotlightStoreProvider><TooltipProvider delayDuration={150}><Outlet /><Toaster /></TooltipProvider></SpotlightStoreProvider></StoreProvider></I18nProvider></QueryClientProvider>;
+  return <QueryClientProvider client={queryClient}><I18nProvider><SpotlightStoreProvider><TooltipProvider delayDuration={150}><Outlet /><Toaster /></TooltipProvider></SpotlightStoreProvider></I18nProvider></QueryClientProvider>;
 }

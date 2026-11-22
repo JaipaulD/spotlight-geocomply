@@ -37,7 +37,7 @@ function CandidatePickPage() {
   };
 
   return <div data-testid="candidate-pick-page" className="min-h-screen bg-geo-canvas font-spotlight text-geo-ink"><SpotlightHeader applicant /><main className="mx-auto max-w-6xl px-5 py-10 lg:px-8">
-    <Link to="/spotlight" className="inline-flex items-center gap-2 text-xs font-semibold text-geo-blue hover:underline"><ArrowLeft className="h-3.5 w-3.5" />{st("pick.back")}</Link>
+    <Link to="/" className="inline-flex items-center gap-2 text-xs font-semibold text-geo-blue hover:underline"><ArrowLeft className="h-3.5 w-3.5" />{st("pick.back")}</Link>
     <div className="mt-6 max-w-3xl"><p className="text-xs font-bold uppercase tracking-[0.2em] text-geo-orange">{st("pick.eyebrow")}</p><h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em]">{st("pick.title")}</h1><p className="mt-4 text-sm leading-6 text-geo-muted">{st("pick.subtitle")}</p></div>
     {confirmed && <div className="mt-6 flex items-start gap-3 rounded-xl border border-geo-blue/25 bg-geo-blue/5 p-4"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-geo-blue" /><div><h2 className="text-sm font-semibold text-geo-blue">{st("pick.confirmed")}</h2><p className="mt-1 text-xs leading-5 text-geo-muted">{st("pick.confirmedText")}</p></div></div>}
     <div className="mt-8 grid gap-5 md:grid-cols-2">{[1, 2, 3, 4].map((question) => {

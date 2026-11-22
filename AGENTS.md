@@ -30,4 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Architecture
-- Keep the original G'intern prototype and GeoComply Spotlight on independent sibling routes with separate seeded stores; Spotlight is a separate experience, not a restyle.
+- GeoComply Spotlight is the only site experience; serve it at `/` and `/spotlight`, with the applicant pick at `/spotlight/pick`, using the shared Spotlight seeded store.

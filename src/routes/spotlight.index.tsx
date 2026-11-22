@@ -3,7 +3,7 @@ import { CheckCircle2, ChevronRight, Clock3, Play, Plus, Search, Sparkles, Tags,
 import { useMemo, useState, type ReactNode } from "react";
 import { SpotlightDrawer } from "@/components/spotlight/SpotlightDrawer";
 import { SpotlightHeader } from "@/components/spotlight/SpotlightHeader";
-import { Stars } from "@/components/gintern/Stars";
+import { Stars } from "@/components/spotlight/Stars";
 import { useI18n } from "@/lib/i18n";
 import { useSpotlightI18n } from "@/lib/spotlight-i18n";
 import { useSpotlightStore } from "@/lib/spotlight-store";
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/spotlight/")({
   }),
 });
 
-function SpotlightPage() {
+export function SpotlightPage() {
   const { t, status: statusLabel, tag: tagLabel, date } = useI18n();
   const { st } = useSpotlightI18n();
   const { candidates, customTags, updateCandidate, addCustomTag } = useSpotlightStore();

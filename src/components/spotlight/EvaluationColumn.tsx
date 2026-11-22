@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CalendarDays, Check, ChevronDown, ExternalLink, FileWarning, Mail, MapPin, MessageSquarePlus, Phone, Plus, RotateCcw, Tag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Stars } from "@/components/gintern/Stars";
+import { Stars } from "@/components/spotlight/Stars";
 import { useI18n } from "@/lib/i18n";
 import { STAGES, STATUSES, type Stage } from "@/lib/candidates";
 import type { LeverFeedbackEntry, SpotlightCandidate } from "@/lib/spotlight";
