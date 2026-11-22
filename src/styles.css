@@ -196,16 +196,16 @@
   --background: oklch(0.982 0.006 180);
   --foreground: oklch(0.22 0.025 220);
   --border: oklch(0.91 0.012 220);
-  --geo-blue: oklch(0.475419 0.081057 176.541);
-  --geo-blue-dark: oklch(0.3866 0.063461 182.622);
-  --geo-midnight: oklch(0.330552 0.044363 179.278);
-  --geo-orange: oklch(0.564997 0.1148 54.042);
-  --geo-orange-soft: oklch(0.757204 0.091295 69.531);
-  --geo-canvas: oklch(0.971275 0.005384 117.923);
-  --geo-ink: oklch(0.269082 0.016991 170.774);
-  --geo-muted: oklch(0.501943 0.016652 168.699);
-  --geo-line: oklch(0.906782 0.009299 150.68);
-  --geo-on-dark: oklch(0.982756 0.004471 134.849);
+  --geo-blue: oklch(0.483031 0.259398 263.552);
+  --geo-blue-dark: oklch(0.412042 0.217919 263.434);
+  --geo-midnight: oklch(0.22596 0.038718 259.897);
+  --geo-orange: oklch(0.531715 0.114637 62.747);
+  --geo-orange-soft: oklch(0.834092 0.140988 85.427);
+  --geo-canvas: oklch(0.975469 0.004534 258.325);
+  --geo-ink: oklch(0.249359 0.030378 256.862);
+  --geo-muted: oklch(0.485354 0.038095 258.358);
+  --geo-line: oklch(0.906302 0.015029 251.166);
+  --geo-on-dark: oklch(0.984152 0.003413 247.858);
 }
 @utility geo-dots {
   background-image: radial-gradient(circle, color-mix(in oklab, var(--geo-blue) 22%, transparent) 1px, transparent 1.5px);

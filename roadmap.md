@@ -8,3 +8,6 @@
 - [x] Verify bar-chart selection, applicant previews, tests, and the final build.
 - [x] Replace Spotlight’s saturated blue/orange palette with a cohesive teal, neutral, and amber system.
 - [x] Verify the new palette across dashboard, candidate review, applicant view, and mobile.
+- [x] Add GeoComply’s official logo and a matching favicon.
+- [x] Apply conventional blue, neutral, and amber colors across Spotlight.
+- [x] Verify desktop/mobile presentation, tests, and the final build.
