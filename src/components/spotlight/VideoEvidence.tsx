@@ -1,20 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronRight, CircleHelp, ListVideo, Play, Sparkles, UserCheck } from "lucide-react";
-import { formatTimestamp, spotlightVideoFor, transcriptFor, type SpotlightCandidate } from "@/lib/spotlight";
+import { formatTimestamp, spotPickThemeFor, spotlightVideoFor, transcriptFor, type SpotlightCandidate } from "@/lib/spotlight";
 import { useSpotlightI18n } from "@/lib/spotlight-i18n";
 import { CommonResponseThemes } from "./CommonResponseThemes";
 
 export function VideoEvidence({ candidate, onQuickCompare }: { candidate: SpotlightCandidate; onQuickCompare: (id: string, question: number) => void }) {
   const { st, sq } = useSpotlightI18n();
-  const initialQuestion = candidate.suggestedQ ?? candidate.choiceQ ?? 1;
-  const [question, setQuestion] = useState(initialQuestion);
+  const [question, setQuestion] = useState(candidate.suggestedQ);
   const [showTranscript, setShowTranscript] = useState(false);
   const [showAnalysis, setShowAnalysis] = useState(false);
   const [speed, setSpeed] = useState("1");
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    setQuestion(candidate.suggestedQ ?? candidate.choiceQ ?? 1);
+    setQuestion(candidate.suggestedQ);
     setShowTranscript(false);
     setShowAnalysis(false);
   }, [candidate.id, candidate.suggestedQ, candidate.choiceQ]);
@@ -26,16 +25,15 @@ export function VideoEvidence({ candidate, onQuickCompare }: { candidate: Spotli
   };
   const isSpotPick = candidate.suggestedQ === question;
   const isCandidatePick = candidate.choiceQ === question;
-  const playlistQuestions = Array.from(new Set([candidate.suggestedQ, candidate.choiceQ, 1, 2, 3, 4].filter((value): value is number => value !== null)));
+  const spotPickTheme = spotPickThemeFor(candidate.id);
 
   return (
     <div className="relative h-full min-h-0 bg-geo-canvas">
       <div className="h-full overflow-y-auto p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            {isSpotPick && <span className="flex items-center gap-1.5 rounded-full bg-geo-orange px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-geo-on-dark"><Sparkles className="h-3 w-3" />{st("video.spotPick")}</span>}
-            {isCandidatePick && <span className="flex items-center gap-1.5 rounded-full bg-geo-blue px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-geo-on-dark"><UserCheck className="h-3 w-3" />{st("video.candidatePick")}</span>}
-            {!isSpotPick && !isCandidatePick && <span className="rounded-full border border-geo-line bg-card px-2.5 py-1 text-xs font-semibold text-geo-muted">Q{question}</span>}
+            <button aria-pressed={isSpotPick} onClick={() => { setQuestion(candidate.suggestedQ); setShowAnalysis(false); }} className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold uppercase tracking-wider ${isSpotPick ? "border-geo-orange bg-geo-orange text-geo-on-dark" : "border-geo-orange/30 bg-geo-orange/10 text-geo-orange"}`}><Sparkles className="h-3 w-3" />{st("video.spotPick")} <span>Q{candidate.suggestedQ}</span></button>
+            <button aria-pressed={isCandidatePick} onClick={() => { setQuestion(candidate.choiceQ); setShowAnalysis(false); }} className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold uppercase tracking-wider ${isCandidatePick ? "border-geo-blue bg-geo-blue text-geo-on-dark" : "border-geo-blue/25 bg-geo-blue/10 text-geo-blue"}`}><UserCheck className="h-3 w-3" />{st("video.candidatePick")} <span>Q{candidate.choiceQ}</span></button>
           </div>
           <button onClick={() => setShowTranscript((value) => !value)} className="text-sm font-semibold text-geo-blue hover:underline">{showTranscript ? st("video.hideTranscript") : st("video.transcript")}</button>
         </div>
@@ -58,19 +56,18 @@ export function VideoEvidence({ candidate, onQuickCompare }: { candidate: Spotli
 
         {showTranscript && <div className="mt-3 rounded-xl border border-geo-line bg-card p-4"><h4 className="text-xs font-semibold text-geo-ink">{st("video.transcript")}</h4><div className="mt-3 space-y-3">{transcriptFor(candidate.id, question).map((segment) => <button key={`${segment.time}-${segment.text}`} onClick={() => seek(segment.time)} className="group flex w-full gap-3 text-left"><span className="shrink-0 rounded bg-geo-blue/10 px-2 py-1 font-mono text-xs text-geo-blue group-hover:bg-geo-blue group-hover:text-geo-on-dark">{formatTimestamp(segment.time)}</span><span className="text-xs leading-5 text-geo-muted group-hover:text-geo-ink">{segment.text}</span></button>)}</div></div>}
 
-        {isSpotPick ? <div className="mt-4 rounded-xl border border-geo-orange/25 bg-card p-4">
+        {isSpotPick && <div className="mt-4 rounded-xl border border-geo-orange/25 bg-card p-4">
           <div className="flex items-center gap-2 text-geo-orange"><CircleHelp className="h-4 w-4" /><h4 className="text-sm font-semibold">{st("video.why")}</h4></div>
-          <p className="mt-2 text-sm leading-6 text-geo-ink">{st("video.spotSummary")}</p>
+          <p className="mt-2 text-sm leading-6 text-geo-ink">{st(`video.spotSummary.${spotPickTheme}`)}</p>
           <p className="mt-2 text-xs leading-5 text-geo-muted">{st("video.demo")}</p>
           <button aria-expanded={showAnalysis} onClick={() => setShowAnalysis((value) => !value)} className="mt-3 flex items-center gap-2 rounded-lg bg-geo-blue px-3 py-2 text-sm font-semibold text-geo-on-dark hover:bg-geo-blue-dark">{showAnalysis ? st("analysis.hide") : st("video.explore")}<ChevronRight className={`h-3.5 w-3.5 transition ${showAnalysis ? "rotate-90" : ""}`} /></button>
-        </div> : candidate.suggestedQ === null && <div className="mt-4 rounded-xl border border-geo-line bg-card p-4 text-sm leading-6 text-geo-muted">{st("video.noSpot")}</div>}
+        </div>}
 
         {showAnalysis && isSpotPick && <CommonResponseThemes candidate={candidate} onClose={() => setShowAnalysis(false)} onQuickCompare={onQuickCompare} />}
 
         <div className="mt-4 rounded-xl border border-geo-line bg-card p-3">
           <h4 className="flex items-center gap-2 px-1 text-xs font-semibold text-geo-ink"><ListVideo className="h-4 w-4 text-geo-blue" />{st("video.playlist")}</h4>
-          {candidate.choiceQ === null && <p className="mt-2 rounded-lg bg-geo-canvas p-2 text-xs text-geo-muted">{st("video.candidatePickUnavailable")}</p>}
-          <div className="mt-2 space-y-1.5">{playlistQuestions.map((number) => {
+          <div className="mt-2 space-y-1.5">{[1, 2, 3, 4].map((number) => {
             const selected = number === question;
             return <button key={number} onClick={() => { setQuestion(number); setShowAnalysis(false); }} className={`flex w-full items-start gap-3 rounded-lg border p-2.5 text-left transition ${selected ? "border-geo-blue bg-geo-blue/5" : "border-transparent hover:border-geo-line hover:bg-geo-canvas"}`}>
               <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${selected ? "bg-geo-blue text-geo-on-dark" : "bg-geo-canvas text-geo-muted"}`}>Q{number}</span>

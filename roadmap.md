@@ -20,3 +20,5 @@
 - [x] Add focused regression tests and verify the complete desktop/mobile Spotlight workflow.
 - [x] Simplify SpotPick explanations and the common-response chart without changing its data or comparisons.
 - [x] Verify the simplified analysis in all three languages and on desktop/mobile.
+- [x] Give every Spotlight candidate a transcript-backed SpotPick and a Candidate’s Pick.
+- [x] Remove missing-pick states and verify all 40 candidates, tests, and desktop/mobile review.

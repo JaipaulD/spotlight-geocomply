@@ -6,6 +6,7 @@ import {
   SPOTLIGHT_QUESTION_VERSION,
   SPOTLIGHT_QUESTIONS_EN,
   SPOTLIGHT_SEED,
+  spotPickThemeFor,
   themeCount,
   themesForCandidate,
   transcriptFor,
@@ -48,12 +49,15 @@ describe("Spotlight questions and fictional cohort", () => {
     expect(candidate?.choiceQ).toBe(2);
   });
 
-  it("recommends at most one video and leaves applicants without additional evidence unrecommended", () => {
+  it("gives all 40 applicants a transcript-backed SpotPick and a Candidate’s Pick", () => {
     for (const candidate of SPOTLIGHT_SEED) {
-      expect(candidate.suggestedQ === null || candidate.suggestedQ === 3).toBe(true);
-      if (candidate.suggestedQ === 3) expect(themesForCandidate(candidate.id)).toContain("test");
+      expect(candidate.suggestedQ).toBe(3);
+      expect(candidate.choiceQ).toBeGreaterThanOrEqual(1);
+      expect(candidate.choiceQ).toBeLessThanOrEqual(4);
+      const reason = spotPickThemeFor(candidate.id);
+      expect(themesForCandidate(candidate.id)).toContain(reason);
+      expect(transcriptFor(candidate.id, candidate.suggestedQ).map((segment) => segment.text)).toContain(THEME_EXCERPTS[reason]);
     }
-    expect(SPOTLIGHT_SEED.some((candidate) => candidate.suggestedQ === null)).toBe(true);
   });
 
   it("derives the four stated theme counts from the same 40 Q3 responses", () => {

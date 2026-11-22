@@ -24,8 +24,8 @@ export interface SpotlightCandidate {
   tags: string[];
   notes: string;
   noteHistory: NoteEntry[];
-  choiceQ: number | null;
-  suggestedQ: number | null;
+  choiceQ: number;
+  suggestedQ: number;
   integrity: string;
   tabSwitches: number;
   fullscreenExits: number;
@@ -126,7 +126,7 @@ export const SPOTLIGHT_SEED: SpotlightCandidate[] = NAMES.map((name, index) => {
     notes: "",
     noteHistory: isMaya ? [{ id: "note-014-seed", author: "JD", timestamp: "Nov 21, 2026 · 4:10 PM", text: "Q3 includes a small test and a feedback loop." }] : [],
     choiceQ: isMaya ? 2 : ((n + 1) % 4) + 1,
-    suggestedQ: TEST.has(n) ? 3 : null,
+    suggestedQ: 3,
     integrity: n % 11 === 0 ? "Review two navigation events before proceeding." : "No unexpected assessment events detected.",
     tabSwitches: n % 11 === 0 ? 2 : 0,
     fullscreenExits: n % 11 === 0 ? 1 : 0,
@@ -165,6 +165,16 @@ export function themeCount(theme: ResponseThemeId) {
 
 export function themesForCandidate(candidateId: string) {
   return QUESTION_THEME_RESPONSES.find((response) => response.candidate.id === candidateId)?.themes ?? [];
+}
+
+const SPOTPICK_REASON_PRIORITY: ResponseThemeId[] = ["test", "steps", "research", "manager"];
+
+/** Every demo SpotPick points to an approach present in that candidate's Q3 transcript. */
+export function spotPickThemeFor(candidateId: string): ResponseThemeId {
+  const themes = themesForCandidate(candidateId);
+  const theme = SPOTPICK_REASON_PRIORITY.find((item) => themes.includes(item));
+  if (!theme) throw new Error(`Missing transcript-backed SpotPick theme for candidate ${candidateId}`);
+  return theme;
 }
 
 export type TranscriptSegment = { time: number; text: string };
