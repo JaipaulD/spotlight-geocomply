@@ -77,7 +77,6 @@ export function EvaluationColumn({ candidate, onDeleted }: { candidate: Spotligh
             <label className="text-xs font-semibold uppercase tracking-wider text-geo-muted"><span className="block min-h-8">{t("dashboard.status")}</span><select value={candidate.status} onChange={(event) => changeStatus(event.target.value as SpotlightCandidate["status"])} className="mt-1.5 block w-full rounded-lg border border-geo-line bg-card px-2 py-2 text-xs font-normal normal-case tracking-normal text-geo-ink outline-none focus:border-geo-blue">{STATUSES.map((value) => <option key={value} value={value}>{status(value)}</option>)}</select></label>
             <label className="text-xs font-semibold uppercase tracking-wider text-geo-muted"><span className="block min-h-8">{st("eval.localStage")}</span><select value={candidate.stage} onChange={(event) => changeStage(event.target.value as Stage)} className="mt-1.5 block w-full rounded-lg border border-geo-line bg-card px-2 py-2 text-xs font-normal normal-case tracking-normal text-geo-ink outline-none focus:border-geo-blue">{STAGES.map((value) => <option key={value} value={value}>{stage(value)}</option>)}</select></label>
           </div>
-          <p className="mt-2 text-[11px] leading-4 text-geo-muted">{st("eval.localStageHint")}</p>
         </section>
 
         <section className="sticky top-0 z-20 -mx-4 mt-3 border-y border-geo-line bg-card px-4 py-3 shadow-sm" aria-label={st("eval.actions")}>
