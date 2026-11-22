@@ -6,3 +6,5 @@
 - [x] Verify desktop/mobile review workflows, tests, and the final build.
 - [x] Replace the response-theme marker tracks with a conventional vertical bar chart.
 - [x] Verify bar-chart selection, applicant previews, tests, and the final build.
+- [x] Replace Spotlight’s saturated blue/orange palette with a cohesive teal, neutral, and amber system.
+- [x] Verify the new palette across dashboard, candidate review, applicant view, and mobile.

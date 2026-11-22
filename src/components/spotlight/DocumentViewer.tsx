@@ -12,7 +12,10 @@ export function DocumentViewer({ candidate }: { candidate: SpotlightCandidate })
   useEffect(() => { setTab("resume"); setZoom(100); setExpanded(false); }, [candidate.id]);
 
   const openDocument = () => {
-    const html = `<!doctype html><title>${candidate.name} — ${st("docs.fictional")}</title><style>body{font:16px system-ui;max-width:760px;margin:60px auto;line-height:1.6;color:#17233b}h1{font-size:32px}small{color:#667085}</style><small>${st("docs.fictional")}</small><h1>${candidate.name}</h1><h2>${tab === "resume" ? st("docs.resume") : st("docs.cover")}</h2><p>${tab === "resume" ? st("docs.summary") : st("docs.coverBody")}</p>`;
+    const rootStyles = getComputedStyle(document.documentElement);
+    const ink = rootStyles.getPropertyValue("--geo-ink").trim();
+    const muted = rootStyles.getPropertyValue("--geo-muted").trim();
+    const html = `<!doctype html><title>${candidate.name} — ${st("docs.fictional")}</title><style>body{font:16px system-ui;max-width:760px;margin:60px auto;line-height:1.6;color:${ink}}h1{font-size:32px}small{color:${muted}}</style><small>${st("docs.fictional")}</small><h1>${candidate.name}</h1><h2>${tab === "resume" ? st("docs.resume") : st("docs.cover")}</h2><p>${tab === "resume" ? st("docs.summary") : st("docs.coverBody")}</p>`;
     const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
     window.open(url, "_blank", "noopener,noreferrer");
     window.setTimeout(() => URL.revokeObjectURL(url), 10000);

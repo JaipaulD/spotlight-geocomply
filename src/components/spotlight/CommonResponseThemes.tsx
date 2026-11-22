@@ -28,7 +28,7 @@ export function CommonResponseThemes({ candidate, onClose, onQuickCompare }: {
       <header className="geo-dots bg-geo-midnight px-4 py-4 text-geo-on-dark">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-geo-orange">{st("video.spotPick")}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-geo-orange-soft">{st("video.spotPick")}</p>
             <h3 className="mt-1.5 font-display text-xl font-semibold">{st("analysis.title")}</h3>
             <p className="mt-1 flex items-center gap-1.5 text-xs text-geo-on-dark/85"><Users className="h-3.5 w-3.5" />{st("analysis.sample", { count: sampleSize })}</p>
           </div>
