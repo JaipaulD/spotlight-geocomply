@@ -59,30 +59,39 @@ export function CommonResponseThemes({ candidate, onClose, onQuickCompare }: {
           <span className="shrink-0 font-display text-lg font-semibold text-geo-blue">{sampleSize}<span className="ml-1 text-[11px] font-normal uppercase tracking-wide text-geo-muted">{st("analysis.applicants")}</span></span>
         </div>
 
-        <div className="mt-3 space-y-2">
-          {RESPONSE_THEME_IDS.map((theme) => {
-            const count = themeCount(theme);
-            const mentioned = currentThemes.includes(theme);
-            const selected = selectedTheme === theme;
-            return (
-              <button
-                key={theme}
-                data-testid={`theme-${theme}`}
-                aria-pressed={selected}
-                onClick={() => setSelectedTheme(selected ? null : theme)}
-                className={`w-full rounded-lg border p-3 text-left transition ${selected ? "border-geo-blue bg-geo-blue/5" : mentioned ? "border-geo-orange/35 bg-geo-orange/[0.035] hover:border-geo-orange/60" : "border-geo-line hover:border-geo-blue/40 hover:bg-geo-canvas"}`}
-              >
-                <span className="flex items-start justify-between gap-3">
-                  <span className="min-w-0"><span className="block text-xs font-medium leading-5 text-geo-ink">{st(`analysis.${theme}`)}</span>{mentioned && <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-geo-orange"><Check className="h-3 w-3" />{st("analysis.mentioned")}</span>}</span>
-                  <span className={`shrink-0 font-display text-xl font-semibold ${mentioned ? "text-geo-orange" : "text-geo-blue"}`}>{count}<span className="ml-1 font-spotlight text-[11px] font-normal text-geo-muted">{st("analysis.applicants")}</span></span>
-                </span>
-                <span className="relative mt-3 block h-2 rounded-full bg-geo-line/70" aria-hidden="true">
-                  <span className={`absolute inset-y-0 left-0 rounded-full ${mentioned ? "bg-geo-orange/65" : "bg-geo-blue/65"}`} style={{ width: `${(count / sampleSize) * 100}%` }} />
-                  <span className={`absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card ${mentioned ? "bg-geo-orange" : "bg-geo-blue"}`} style={{ left: `${(count / sampleSize) * 100}%` }} />
-                </span>
-              </button>
-            );
-          })}
+        <div className="mt-4 rounded-lg border border-geo-line bg-card p-4">
+          <div className="relative pl-9">
+            <div className="absolute left-0 top-0 h-44 w-7" aria-hidden="true">
+              {[0, 10, 20, 30, 40].map((tick) => <span key={tick} className="absolute right-0 -translate-y-1/2 text-[11px] tabular-nums text-geo-muted" style={{ top: `${100 - (tick / sampleSize) * 100}%` }}>{tick}</span>)}
+            </div>
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-44" aria-hidden="true">
+              {[0, 10, 20, 30, 40].map((tick) => <span key={tick} className="absolute inset-x-0 border-t border-geo-line/70" style={{ top: `${100 - (tick / sampleSize) * 100}%` }} />)}
+            </div>
+            <div className="relative grid grid-cols-4 gap-2 sm:gap-3">
+              {RESPONSE_THEME_IDS.map((theme) => {
+                const count = themeCount(theme);
+                const mentioned = currentThemes.includes(theme);
+                const selected = selectedTheme === theme;
+                return (
+                  <button
+                    key={theme}
+                    data-testid={`theme-${theme}`}
+                    aria-pressed={selected}
+                    onClick={() => setSelectedTheme(selected ? null : theme)}
+                    className={`min-w-0 rounded-lg px-1 pb-2 pt-1 text-center transition ${selected ? "bg-geo-blue/10" : "hover:bg-geo-canvas"}`}
+                  >
+                    <span className="flex h-44 items-end justify-center">
+                      <span className={`relative w-9 max-w-full rounded-t-md transition sm:w-12 ${mentioned ? "bg-geo-orange" : "bg-geo-blue"} ${selected ? "opacity-100" : "opacity-80 hover:opacity-100"}`} style={{ height: `${(count / sampleSize) * 100}%` }}>
+                        <span className={`absolute -top-7 left-1/2 -translate-x-1/2 font-display text-lg font-semibold tabular-nums ${mentioned ? "text-geo-orange" : "text-geo-blue"}`}>{count}</span>
+                      </span>
+                    </span>
+                    <span className="mt-3 block min-h-10 text-xs font-medium leading-4 text-geo-ink">{st(`analysis.${theme}`)}</span>
+                    {mentioned && <span className="mt-1.5 inline-flex items-center justify-center gap-1 text-[11px] font-semibold leading-4 text-geo-orange"><Check className="h-3 w-3 shrink-0" />{st("analysis.mentioned")}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {selectedTheme && <div className="mt-4 border-t border-geo-line pt-4" data-testid="theme-results">
