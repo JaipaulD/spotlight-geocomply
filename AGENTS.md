@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Keep the original G'intern prototype and GeoComply Spotlight on independent sibling routes with separate seeded stores; Spotlight is a separate experience, not a restyle.

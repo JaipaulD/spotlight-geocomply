@@ -14,4 +14,11 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("keeps the Spotlight dashboard and applicant pick as independent sibling routes", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/spotlight").map((match) => match.routeId)).toEqual([rootRouteId, "/spotlight/"]);
+    expect(router.matchRoutes("/spotlight/pick").map((match) => match.routeId)).toEqual([rootRouteId, "/spotlight/pick"]);
+  });
 });

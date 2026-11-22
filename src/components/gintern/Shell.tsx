@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Languages, Settings, ShieldCheck } from "lucide-react";
+import { ChevronDown, Languages, Settings, ShieldCheck, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { LANGUAGES, useI18n, type Language } from "@/lib/i18n";
 
@@ -17,6 +17,7 @@ export function Header() {
         <nav className="ml-2 flex h-full gap-5 sm:ml-6 sm:gap-7">
           <Link to="/" className={nav} activeOptions={{ exact: true }} activeProps={{ className: "text-brand after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand" }}>{t("nav.dashboard")}</Link>
           <Link to="/assessments" className={nav} activeProps={{ className: "text-brand after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand" }}>{t("nav.assessments")}</Link>
+          <Link to="/spotlight" className="relative flex h-16 items-center gap-1.5 text-sm font-semibold text-geo-orange transition-colors hover:text-geo-orange-soft"><Sparkles className="h-4 w-4" /><span className="hidden sm:inline">Spotlight</span></Link>
         </nav>
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <div className="relative flex items-center">
