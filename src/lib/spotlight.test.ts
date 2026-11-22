@@ -1,32 +1,72 @@
 import { describe, expect, it } from "vitest";
-import { orderedSpectrum, responsesInBand, spectrumPercentile, SPOTLIGHT_SEED, themeCount } from "./spotlight";
+import {
+  QUESTION_THEME_RESPONSES,
+  RESPONSE_THEME_IDS,
+  responsesForTheme,
+  SPOTLIGHT_QUESTIONS_EN,
+  SPOTLIGHT_SEED,
+  themeCount,
+  themesForCandidate,
+  transcriptFor,
+  THEME_EXCERPTS,
+} from "./spotlight";
+import { spotlightQuestion } from "./spotlight-i18n";
 
- describe("Spotlight seeded cohort", () => {
-  it("contains exactly 40 fictional applicants", () => {
-    expect(SPOTLIGHT_SEED).toHaveLength(40);
-    expect(new Set(SPOTLIGHT_SEED.map((candidate) => candidate.email)).size).toBe(40);
+describe("Spotlight questions and fictional cohort", () => {
+  it("uses the four supplied behaviour-based questions", () => {
+    expect(SPOTLIGHT_QUESTIONS_EN).toEqual([
+      "Tell us a little about yourself and why you're interested in working at GeoComply.",
+      "Tell us about a time you noticed a problem and did something about it.",
+      "When you're given a task with unclear instructions, what do you do first?",
+      "Tell us about a time something didn't go as planned. What did you do?",
+    ]);
   });
 
-  it("uses Candidate 014 Q3 as SpotPick and Q2 as Candidate’s Pick", () => {
+  it("translates the supplied Q3 into Vietnamese and Polish", () => {
+    expect(spotlightQuestion("vi", 3)).toBe("Khi nhận một nhiệm vụ có hướng dẫn chưa rõ ràng, bạn sẽ làm gì trước tiên?");
+    expect(spotlightQuestion("pl", 3)).toBe("Co robisz najpierw, gdy otrzymujesz zadanie z niejasnymi instrukcjami?");
+  });
+
+  it("contains exactly 40 fictional applicants in one question cohort", () => {
+    expect(SPOTLIGHT_SEED).toHaveLength(40);
+    expect(new Set(SPOTLIGHT_SEED.map((candidate) => candidate.email)).size).toBe(40);
+    expect(new Set(SPOTLIGHT_SEED.map((candidate) => candidate.cohort)).size).toBe(1);
+    expect(new Set(SPOTLIGHT_SEED.map((candidate) => candidate.questionVersion)).size).toBe(1);
+  });
+
+  it("keeps Candidate 014 Q3 SpotPick separate from Q2 Candidate’s Pick", () => {
     const candidate = SPOTLIGHT_SEED.find((item) => item.id === "014");
     expect(candidate?.suggestedQ).toBe(3);
     expect(candidate?.choiceQ).toBe(2);
   });
 
-  it("places Candidate 021 in the 40–60 percentile band", () => {
-    const percentile = spectrumPercentile("021");
-    expect(percentile).toBeGreaterThanOrEqual(40);
-    expect(percentile).toBeLessThan(60);
-    expect(responsesInBand(2).some((response) => response.candidate.id === "021")).toBe(true);
+  it("recommends at most one video and leaves applicants without additional evidence unrecommended", () => {
+    for (const candidate of SPOTLIGHT_SEED) {
+      expect(candidate.suggestedQ === null || candidate.suggestedQ === 3).toBe(true);
+      if (candidate.suggestedQ === 3) expect(themesForCandidate(candidate.id)).toContain("test");
+    }
+    expect(SPOTLIGHT_SEED.some((candidate) => candidate.suggestedQ === null)).toBe(true);
   });
 
-  it("renders one tick for every eligible response", () => {
-    expect(orderedSpectrum()).toHaveLength(40);
+  it("derives the four stated theme counts from the same 40 Q3 responses", () => {
+    expect(QUESTION_THEME_RESPONSES).toHaveLength(40);
+    expect(RESPONSE_THEME_IDS.map((theme) => themeCount(theme))).toEqual([26, 18, 14, 6]);
   });
 
-  it("derives the stated theme counts from the same 40 responses", () => {
-    expect(themeCount("unclear")).toBe(28);
-    expect(themeCount("learning")).toBe(24);
-    expect(themeCount("validation")).toBe(4);
+  it("returns exactly the six applicants whose Q3 transcripts mention a small test", () => {
+    const responses = responsesForTheme("test");
+    expect(responses.map((response) => response.candidate.id)).toEqual(["007", "014", "021", "028", "032", "036"]);
+    for (const response of responses) {
+      expect(transcriptFor(response.candidate.id, 3).some((segment) => segment.text === THEME_EXCERPTS.test)).toBe(true);
+      expect(response.question).toBe(3);
+    }
+  });
+
+  it("keeps every displayed theme excerpt traceable to that applicant’s Q3 transcript", () => {
+    for (const theme of RESPONSE_THEME_IDS) {
+      for (const response of responsesForTheme(theme)) {
+        expect(transcriptFor(response.candidate.id, 3).map((segment) => segment.text)).toContain(THEME_EXCERPTS[theme]);
+      }
+    }
   });
 });

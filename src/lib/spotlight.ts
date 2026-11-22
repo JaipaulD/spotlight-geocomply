@@ -46,19 +46,40 @@ const STAGES: Stage[] = ["Applied", "Screened", "Longlist", "HM Review", "1st In
 const STATUSES: Status[] = ["New", "Reviewed", "Shortlisted", "Reviewed"];
 
 export const SPOTLIGHT_QUESTIONS_EN = [
-  "Please tell us about yourself and why you think you'd be a good addition to the Marketing team at GeoComply?",
-  "How has the way you use AI changed from when you first picked it up to now? Walk us through where you started and where you've landed, with a real example of something you do with it today that you wouldn't have thought to try at the start.",
-  "This position will give you four months to work on something no one has fully built out before, and no one can fully spec for you. What parts about a challenge like this make you nervous? What parts make you excited?",
-  "What is a skill, trait, or experience you have that may seem irrelevant on paper, but actually gives you an 'unfair advantage' for success in this role?",
+  "Tell us a little about yourself and why you're interested in working at GeoComply.",
+  "Tell us about a time you noticed a problem and did something about it.",
+  "When you're given a task with unclear instructions, what do you do first?",
+  "Tell us about a time something didn't go as planned. What did you do?",
 ] as const;
 
 export const SPOTLIGHT_COHORT = "Marketing Automation · Summer 2026 · Cohort A";
-export const SPOTLIGHT_QUESTION_VERSION = "MA-2026-Q3-v2";
+export const SPOTLIGHT_QUESTION_VERSION = "MA-2026-v1";
 export const SPOTLIGHT_VIDEOS = [
   "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
   "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/friday.mp4",
 ] as const;
 export const spotlightVideoFor = (question: number) => SPOTLIGHT_VIDEOS[(question - 1) % SPOTLIGHT_VIDEOS.length] ?? SPOTLIGHT_VIDEOS[0];
+
+export type ResponseThemeId = "manager" | "research" | "steps" | "test";
+export const RESPONSE_THEME_IDS: ResponseThemeId[] = ["manager", "research", "steps", "test"];
+
+const MANAGER = new Set(Array.from({ length: 26 }, (_, index) => index + 1));
+const RESEARCH = new Set(Array.from({ length: 18 }, (_, index) => index + 23));
+const STEPS = new Set(Array.from({ length: 14 }, (_, index) => index + 9));
+const TEST = new Set([7, 14, 21, 28, 32, 36]);
+const THEME_MEMBERS: Record<ResponseThemeId, Set<number>> = {
+  manager: MANAGER,
+  research: RESEARCH,
+  steps: STEPS,
+  test: TEST,
+};
+
+export const THEME_EXCERPTS: Record<ResponseThemeId, string> = {
+  manager: "I would ask my manager for clarification about the expected outcome.",
+  research: "I would research the task independently before choosing an approach.",
+  steps: "I would break the task into smaller steps and work through them one at a time.",
+  test: "I would create a small test, get feedback, and then decide how to proceed.",
+};
 
 function tagsFor(n: number) {
   if (n === 14) return ["ETP Pick"];
@@ -94,9 +115,9 @@ export const SPOTLIGHT_SEED: SpotlightCandidate[] = NAMES.map((name, index) => {
     stage: isMaya ? "HM Review" : n === 21 ? "Screened" : STAGES[n % 5] ?? "Applied",
     tags: tagsFor(n),
     notes: "",
-    noteHistory: isMaya ? [{ id: "note-014-seed", author: "JD", timestamp: "Nov 21, 2026 · 4:10 PM", text: "Strong example of structured discovery and rapid validation in Q3." }] : [],
+    noteHistory: isMaya ? [{ id: "note-014-seed", author: "JD", timestamp: "Nov 21, 2026 · 4:10 PM", text: "Q3 includes a small test and a feedback loop." }] : [],
     choiceQ: isMaya ? 2 : ((n + 1) % 4) + 1,
-    suggestedQ: isMaya ? 3 : n % 7 === 0 ? null : ((n * 3) % 4) + 1,
+    suggestedQ: TEST.has(n) ? 3 : null,
     integrity: n % 11 === 0 ? "Review two navigation events before proceeding." : "No unexpected assessment events detected.",
     tabSwitches: n % 11 === 0 ? 2 : 0,
     fullscreenExits: n % 11 === 0 ? 1 : 0,
@@ -105,72 +126,49 @@ export const SPOTLIGHT_SEED: SpotlightCandidate[] = NAMES.map((name, index) => {
   };
 });
 
-export type SpectrumTheme = "unclear" | "learning" | "validation";
-export interface SpectrumResponse {
+export interface QuestionThemeResponse {
   candidate: SpotlightCandidate;
-  score: number;
-  themes: SpectrumTheme[];
+  question: 3;
+  themes: ResponseThemeId[];
 }
 
-const SCORES = [
-  32, 45, 28, 61, 39, 55, 47, 68, 36, 58,
-  43, 72, 49, 91, 31, 63, 41, 57, 35, 66,
-  52, 74, 38, 60, 46, 70, 33, 56, 44, 76,
-  50, 78, 37, 62, 48, 69, 40, 59, 42, 64,
-] as const;
-const UNCLEAR = new Set(Array.from({ length: 28 }, (_, index) => index + 1));
-const LEARNING = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 21, 24, 27, 30, 32, 36]);
-const VALIDATION = new Set([7, 14, 21, 32]);
+/** Fictional Q3 demo data. Themes may overlap, so counts intentionally do not sum to 40. */
+export const QUESTION_THEME_RESPONSES: QuestionThemeResponse[] = SPOTLIGHT_SEED.map((candidate, index) => ({
+  candidate,
+  question: 3,
+  themes: RESPONSE_THEME_IDS.filter((theme) => THEME_MEMBERS[theme].has(index + 1)),
+}));
 
-/** One seeded response per eligible applicant; ranks and ticks derive from these content scores. */
-export const SPECTRUM_RESPONSES: SpectrumResponse[] = SPOTLIGHT_SEED.map((candidate, index) => {
-  const n = index + 1;
-  const themes: SpectrumTheme[] = [];
-  if (UNCLEAR.has(n)) themes.push("unclear");
-  if (LEARNING.has(n)) themes.push("learning");
-  if (VALIDATION.has(n)) themes.push("validation");
-  return { candidate, score: SCORES[index] ?? 0, themes };
-});
-
-export function orderedSpectrum() {
-  return [...SPECTRUM_RESPONSES].sort((a, b) => a.score - b.score || a.candidate.id.localeCompare(b.candidate.id));
+export function responsesForTheme(theme: ResponseThemeId) {
+  return QUESTION_THEME_RESPONSES.filter((response) => response.themes.includes(theme));
 }
 
-export function spectrumPercentile(candidateId: string) {
-  const ordered = orderedSpectrum();
-  const rank = ordered.findIndex((response) => response.candidate.id === candidateId);
-  return rank < 0 ? 0 : Math.round((rank / (ordered.length - 1)) * 100);
+export function themeCount(theme: ResponseThemeId) {
+  return responsesForTheme(theme).length;
 }
 
-export function spectrumBandFor(candidateId: string) {
-  return Math.min(4, Math.floor(spectrumPercentile(candidateId) / 20));
-}
-
-export function responsesInBand(band: number) {
-  return orderedSpectrum().filter((response) => spectrumBandFor(response.candidate.id) === band);
-}
-
-export function themeCount(theme: SpectrumTheme) {
-  return SPECTRUM_RESPONSES.filter((response) => response.themes.includes(theme)).length;
+export function themesForCandidate(candidateId: string) {
+  return QUESTION_THEME_RESPONSES.find((response) => response.candidate.id === candidateId)?.themes ?? [];
 }
 
 export type TranscriptSegment = { time: number; text: string };
 
 export function transcriptFor(candidateId: string, question: number): TranscriptSegment[] {
-  if (candidateId === "014" && question === 3) return [
-    { time: 1, text: "The unclear part is knowing whether I am solving the real problem, so I would begin with short stakeholder discovery conversations." },
-    { time: 3, text: "I would write down my assumptions, build the smallest useful prototype, and put it in front of people within the first two weeks." },
-    { time: 4, text: "Their feedback would let me validate or change the plan quickly. That uncertainty is what makes the challenge exciting." },
+  if (question === 3) {
+    const themes = themesForCandidate(candidateId);
+    return themes.map((theme, index) => ({ time: 1 + index * 4, text: THEME_EXCERPTS[theme] }));
+  }
+  if (question === 1) return [
+    { time: 1, text: "I study marketing and enjoy turning customer questions into clear, useful campaigns." },
+    { time: 5, text: "GeoComply interests me because I would like to learn how trust and technology work together in a global team." },
   ];
-  if (candidateId === "021" && question === 3) return [
-    { time: 1, text: "I would be nervous about spending time on the wrong thing, especially without a complete specification." },
-    { time: 3, text: "I would ask stakeholders what success looks like, list my assumptions, and agree on a small first milestone." },
-    { time: 4, text: "A rough prototype and regular feedback would help me learn quickly while keeping the work aligned." },
+  if (question === 2) return [
+    { time: 1, text: "I noticed that our student club was losing track of event registrations in several spreadsheets." },
+    { time: 5, text: "I suggested one shared form, tested it with the team, and helped everyone move to the new process." },
   ];
   return [
-    { time: 1, text: `In response to question ${question}, I would start by clarifying the outcome and the people who need it.` },
-    { time: 3, text: "I have learned to break unfamiliar work into a small experiment, ask for feedback, and adjust the next step." },
-    { time: 4, text: "That approach helps me stay practical, communicate openly, and make progress without pretending to have every answer." },
+    { time: 1, text: "At a volunteer event, our planned registration desk became unavailable an hour before doors opened." },
+    { time: 5, text: "I helped move check-in outside, made clear signs, and checked with the team that guests could still find us." },
   ];
 }
 

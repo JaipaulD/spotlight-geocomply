@@ -14,7 +14,7 @@ export const Route = createFileRoute("/spotlight/")({
   head: () => ({
     meta: [
       { title: "G’intern Spotlight · GeoComply candidate review" },
-      { name: "description", content: "Explore a focused three-column candidate review workspace with SpotPick, response differentiation, and read-only Quick Compare." },
+      { name: "description", content: "Explore a focused three-column candidate review workspace with plain-language SpotPick explanations, common response themes, and read-only Quick Compare." },
       { property: "og:title", content: "G’intern Spotlight · GeoComply candidate review" },
       { property: "og:description", content: "Review video evidence, documents, and candidate evaluations in one focused GeoComply workspace." },
       { property: "og:type", content: "website" },
@@ -83,7 +83,7 @@ function SpotlightPage() {
           <p className="mt-4 text-center text-[10px] leading-5 text-geo-muted">All applicants, scores, transcripts, and documents are fictional demo content. Lever actions and analysis are simulated.</p>
         </section>
       </main>
-      {active && <SpotlightDrawer candidate={active} queue={filtered.some((candidate) => candidate.id === active.id) ? filtered : candidates} onClose={() => setActiveId(null)} onSelect={setActiveId} />}
+      {active && <SpotlightDrawer candidate={active} queue={filtered.some((candidate) => candidate.id === active.id) ? filtered : candidates} roster={candidates} onClose={() => setActiveId(null)} onSelect={setActiveId} />}
     </div>
   );
 }
