@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronRight, CircleHelp, ListVideo, Play, Sparkles, UserCheck } from "lucide-react";
-import { formatTimestamp, spotPickReasonFor, spotlightVideoFor, transcriptFor, type SpotlightCandidate } from "@/lib/spotlight";
+import { Check, ListVideo, Play, Sparkles, UserCheck } from "lucide-react";
+import { formatTimestamp, spotlightVideoFor, transcriptFor, type SpotlightCandidate } from "@/lib/spotlight";
 import { useSpotlightI18n } from "@/lib/spotlight-i18n";
 import { CommonResponseThemes } from "./CommonResponseThemes";
+import { SpotPickExplanation } from "./SpotPickExplanation";
 
 export function VideoEvidence({ candidate, onQuickCompare }: { candidate: SpotlightCandidate; onQuickCompare: (id: string, question: number) => void }) {
   const { st, sq } = useSpotlightI18n();
@@ -25,7 +26,6 @@ export function VideoEvidence({ candidate, onQuickCompare }: { candidate: Spotli
   };
   const isSpotPick = candidate.suggestedQ === question;
   const isCandidatePick = candidate.choiceQ === question;
-  const spotPickReason = spotPickReasonFor(candidate);
 
   return (
     <div className="relative h-full min-h-0 bg-geo-canvas">
@@ -56,12 +56,7 @@ export function VideoEvidence({ candidate, onQuickCompare }: { candidate: Spotli
 
         {showTranscript && <div className="mt-3 rounded-xl border border-geo-line bg-card p-4"><h4 className="text-xs font-semibold text-geo-ink">{st("video.transcript")}</h4><div className="mt-3 space-y-3">{transcriptFor(candidate.id, question).map((segment) => <button key={`${segment.time}-${segment.text}`} onClick={() => seek(segment.time)} className="group flex w-full gap-3 text-left"><span className="shrink-0 rounded bg-geo-blue/10 px-2 py-1 font-mono text-xs text-geo-blue group-hover:bg-geo-blue group-hover:text-geo-on-dark">{formatTimestamp(segment.time)}</span><span className="text-xs leading-5 text-geo-muted group-hover:text-geo-ink">{segment.text}</span></button>)}</div></div>}
 
-        {isSpotPick && <div className="mt-4 rounded-xl border border-geo-orange/25 bg-card p-4">
-          <div className="flex items-center gap-2 text-geo-orange"><CircleHelp className="h-4 w-4" /><h4 className="text-sm font-semibold">{st("video.why")}</h4></div>
-          <p className="mt-2 text-sm leading-6 text-geo-ink">{st("video.spotSummary", { question: spotPickReason.question, evidence: spotPickReason.excerpt, matches: spotPickReason.matchingApplicants, total: spotPickReason.cohortSize })}</p>
-          <p className="mt-2 text-xs leading-5 text-geo-muted">{st("video.demo")}</p>
-          <button aria-expanded={showAnalysis} onClick={() => setShowAnalysis((value) => !value)} className="mt-3 flex items-center gap-2 rounded-lg bg-geo-blue px-3 py-2 text-sm font-semibold text-geo-on-dark hover:bg-geo-blue-dark">{showAnalysis ? st("analysis.hide") : st("video.explore")}<ChevronRight className={`h-3.5 w-3.5 transition ${showAnalysis ? "rotate-90" : ""}`} /></button>
-        </div>}
+        {isSpotPick && <SpotPickExplanation candidate={candidate} showAnalysis={showAnalysis} onToggleAnalysis={() => setShowAnalysis((value) => !value)} />}
 
         {showAnalysis && isSpotPick && <CommonResponseThemes key={`${candidate.id}-${candidate.suggestedQ}`} candidate={candidate} onClose={() => setShowAnalysis(false)} onQuickCompare={onQuickCompare} />}
 

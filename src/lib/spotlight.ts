@@ -288,14 +288,42 @@ export function spotPickThemeFor(candidateId: string): ResponseThemeId {
   return theme;
 }
 
+export type GeoComplyQuality = "innovation" | "agility" | "collaboration" | "transparency";
+
+/** Demo-only areas to investigate, grounded in each response's actual transcript theme. */
+const THEME_QUALITIES: Record<ResponseThemeId, readonly GeoComplyQuality[]> = {
+  purpose: ["transparency"],
+  customer: ["collaboration", "transparency"],
+  craft: ["innovation", "agility"],
+  global: ["collaboration"],
+  ownership: ["agility"],
+  process: ["innovation", "transparency"],
+  collaboration: ["collaboration"],
+  results: ["agility", "transparency"],
+  manager: ["collaboration"],
+  research: ["agility"],
+  steps: ["agility"],
+  test: ["innovation", "agility"],
+  replan: ["agility"],
+  communicate: ["collaboration", "transparency"],
+  prioritize: ["agility"],
+  backup: ["agility"],
+};
+
 export function spotPickReasonFor(candidate: SpotlightCandidate) {
   const theme = spotPickThemeFor(candidate.id);
+  const commonThemes = themeIdsForQuestion(candidate.suggestedQ)
+    .filter((otherTheme) => otherTheme !== theme)
+    .sort((a, b) => themeCount(b, candidate.suggestedQ, candidate) - themeCount(a, candidate.suggestedQ, candidate))
+    .slice(0, 2);
   return {
     question: candidate.suggestedQ,
     theme,
     excerpt: THEME_EXCERPTS[theme],
     matchingApplicants: themeCount(theme, candidate.suggestedQ, candidate),
     cohortSize: comparisonResponsesFor(candidate, candidate.suggestedQ).length,
+    commonThemes,
+    qualities: THEME_QUALITIES[theme],
   };
 }
 

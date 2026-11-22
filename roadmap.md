@@ -1,5 +1,9 @@
 # Current work
 
+- [x] Rebuild only the SpotPick explanation around evidence, same-question peer comparison, and response-specific GeoComply qualities.
+- [x] Add the optional selection-method explanation without changing the selection algorithm or review workflow.
+- [x] Verify Maya and four other applicants, all three languages, focused tests, typecheck, build, and desktop/mobile presentation.
+
 - [x] Replace hardcoded Q3 SpotPicks with deterministic, transcript-backed response selection across Q1–Q4.
 - [x] Make transcripts, theme analysis, and Quick Compare follow each candidate’s selected question and cohort.
 - [x] Add focused regression tests and verify candidate switching, comparisons, evaluation controls, and build.

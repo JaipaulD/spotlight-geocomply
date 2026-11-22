@@ -102,6 +102,32 @@ describe("candidate-specific demo evidence prioritization", () => {
     }
   });
 
+  it("grounds Maya's comparison and potential signals in her actual Q3 response", () => {
+    const maya = SPOTLIGHT_SEED.find((candidate) => candidate.id === "014")!;
+    const reason = spotPickReasonFor(maya);
+    expect(reason.matchingApplicants).toBe(6);
+    expect(reason.cohortSize).toBe(40);
+    expect(reason.commonThemes).toEqual(["manager", "research"]);
+    expect(reason.qualities).toEqual(["innovation", "agility"]);
+    expect(reason.commonThemes.every((theme) => themeCount(theme, reason.question, maya) > reason.matchingApplicants)).toBe(true);
+  });
+
+  it("provides response-specific comparison alternatives and qualities for every applicant", () => {
+    const qualitySets = new Set<string>();
+    for (const candidate of SPOTLIGHT_SEED) {
+      const reason = spotPickReasonFor(candidate);
+      expect(reason.commonThemes).not.toContain(reason.theme);
+      expect(reason.commonThemes.length).toBeGreaterThan(0);
+      expect(reason.qualities.length).toBeGreaterThan(0);
+      for (const theme of reason.commonThemes) {
+        expect(themeCount(theme, candidate.suggestedQ, candidate)).toBeGreaterThan(0);
+        expect(comparisonResponsesFor(candidate, candidate.suggestedQ).every((response) => response.question === candidate.suggestedQ)).toBe(true);
+      }
+      qualitySets.add(reason.qualities.join(","));
+    }
+    expect(qualitySets.size).toBeGreaterThan(1);
+  });
+
   it("provides varied direct demo transcripts and themes for every question", () => {
     expect(QUESTION_THEME_RESPONSES).toHaveLength(160);
     for (const candidate of SPOTLIGHT_SEED) {

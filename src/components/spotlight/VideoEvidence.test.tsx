@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/lib/i18n";
-import { SPOTLIGHT_QUESTIONS_EN, SPOTLIGHT_SEED, spotPickReasonFor } from "@/lib/spotlight";
+import { SPOTLIGHT_QUESTIONS_EN, SPOTLIGHT_SEED, spotPickReasonFor, THEME_EXCERPTS } from "@/lib/spotlight";
 import { QuickCompare } from "./QuickCompare";
 import { VideoEvidence } from "./VideoEvidence";
 
@@ -30,6 +30,31 @@ describe("candidate-specific video evidence", () => {
     fireEvent.click(screen.getByTestId("theme-global"));
     fireEvent.click(screen.getAllByRole("button", { name: "Watch answer" })[0]!);
     expect(onQuickCompare).toHaveBeenCalledWith(expect.any(String), 1);
+  });
+
+  it("shows Maya's real peer count and response-specific qualities with an optional method explanation", () => {
+    render(evidenceView("014"));
+    expect(screen.getByTestId("spotpick-evidence")).toHaveTextContent(THEME_EXCERPTS.test);
+    expect(screen.getByTestId("spotpick-peer-count")).toHaveTextContent("6 of 40");
+    expect(screen.getByTestId("spotpick-qualities")).toHaveTextContent("Innovation · Agility");
+
+    const methodToggle = screen.getByText("How does Spotlight choose?");
+    const details = methodToggle.closest("details");
+    expect(details).not.toHaveAttribute("open");
+    fireEvent.click(methodToggle);
+    expect(details).toHaveAttribute("open");
+  });
+
+  it("updates evidence, comparison counts, and qualities across five applicants and all four questions", () => {
+    const view = render(evidenceView("002"));
+    for (const id of ["002", "011", "014", "012", "007"]) {
+      view.rerender(evidenceView(id));
+      const reason = spotPickReasonFor(candidate(id));
+      expect(screen.getByTestId("active-question")).toHaveTextContent(`Question ${reason.question}`);
+      expect(screen.getByTestId("spotpick-evidence")).toHaveTextContent(reason.excerpt);
+      expect(screen.getByTestId("spotpick-peer-count")).toHaveTextContent(`${reason.matchingApplicants} of ${reason.cohortSize}`);
+      expect(screen.getByTestId("spotpick-qualities").textContent).not.toBe("");
+    }
   });
 
   it("resets the active video and analysis when switching to Maya's Q3 SpotPick", () => {
